@@ -96,7 +96,7 @@ public final class InventoryDataType implements NativePlayerDataType<InventoryDa
         }
         int size = Math.max(1, root.getInt(SIZE_KEY, FALLBACK_SIZE));
         ItemCodec.LoadedItems loaded = ItemCodec.loadItems(root.getList(ITEMS_KEY, NBT.createList()), size, root.getInt("DataVersion"));
-        return new Inventory(loaded.items(), root.getInt(HELD_SLOT_KEY), loaded.dropped());
+        return new Inventory(loaded.items(), root.getInt(HELD_SLOT_KEY), loaded.dropped(), loaded.unreadable());
     }
 
     @Override
@@ -131,6 +131,9 @@ public final class InventoryDataType implements NativePlayerDataType<InventoryDa
         if (dropped > 0) {
             this.logger.warn(LogCategory.DATA, player.getUniqueId(), player.getName(), LogConstants.DATA_INVENTORY_DROPPED, String.valueOf(dropped), player.getName());
         }
+        for (ItemCodec.Unreadable item : value.unreadable()) {
+            this.logger.warn(LogCategory.DATA, player.getUniqueId(), player.getName(), LogConstants.DATA_INVENTORY_ITEM_UNREADABLE, player.getName(), String.valueOf(item.slot()), item.id(), item.detail());
+        }
     }
 
     @Override
@@ -143,7 +146,8 @@ public final class InventoryDataType implements NativePlayerDataType<InventoryDa
     public NativeApplyResult applyNative(@NotNull PlayerSession session, @NotNull CompoundTag playerData, @NotNull Inventory value) {
         boolean equipmentFormat = VersionHelper.isOrAbove1_21_5;
         int expectedSize = equipmentFormat ? EQUIPMENT_SIZE : LEGACY_SIZE;
-        if (value.contents().length != expectedSize || value.dropped() != 0) return NativeApplyResult.NOT_APPLIED;
+        // 含读不懂内容的值留到 Join 应用, 那里带着玩家信息告警
+        if (value.contents().length != expectedSize || value.dropped() != 0 || !value.unreadable().isEmpty()) return NativeApplyResult.NOT_APPLIED;
 
         ListTag inventory = NBT.createList();
         for (int i = 0; i < STORAGE_SIZE; i++) {
@@ -183,12 +187,17 @@ public final class InventoryDataType implements NativePlayerDataType<InventoryDa
      * 解码后的背包数据.
      * @param heldSlot 选中的快捷栏槽位, 越界时设为 0
      * @param dropped 容量不足而丢弃的物品数
+     * @param unreadable 解码时被剥离或整件丢弃的内容
      */
-    public record Inventory(@Nullable ItemStack @NotNull [] contents, int heldSlot, int dropped) {
+    public record Inventory(@Nullable ItemStack @NotNull [] contents, int heldSlot, int dropped, @NotNull List<ItemCodec.Unreadable> unreadable) {
         public Inventory {
             if (heldSlot < 0 || heldSlot > 8) {
                 heldSlot = 0;
             }
+        }
+
+        public Inventory(@Nullable ItemStack @NotNull [] contents, int heldSlot, int dropped) {
+            this(contents, heldSlot, dropped, List.of());
         }
     }
 }

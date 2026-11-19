@@ -86,6 +86,9 @@ public final class EnderChestDataType implements NativePlayerDataType<ItemCodec.
         if (dropped > 0) {
             this.logger.warn(LogCategory.DATA, player.getUniqueId(), player.getName(), LogConstants.DATA_ENDER_CHEST_DROPPED, String.valueOf(dropped), player.getName());
         }
+        for (ItemCodec.Unreadable item : value.unreadable()) {
+            this.logger.warn(LogCategory.DATA, player.getUniqueId(), player.getName(), LogConstants.DATA_ENDER_CHEST_ITEM_UNREADABLE, player.getName(), String.valueOf(item.slot()), item.id(), item.detail());
+        }
     }
 
     @Override
@@ -96,7 +99,8 @@ public final class EnderChestDataType implements NativePlayerDataType<ItemCodec.
     @Override
     @NotNull
     public NativeApplyResult applyNative(@NotNull PlayerSession session, @NotNull CompoundTag playerData, @NotNull ItemCodec.LoadedItems value) {
-        if (value.items().length != FALLBACK_SIZE || value.dropped() != 0) return NativeApplyResult.NOT_APPLIED;
+        // 含读不懂内容的值留到 Join 应用, 那里带着玩家信息告警
+        if (value.items().length != FALLBACK_SIZE || value.dropped() != 0 || !value.unreadable().isEmpty()) return NativeApplyResult.NOT_APPLIED;
         ListTag items = ItemCodec.saveNativeItems(value.items());
         playerData.put("EnderItems", items);
         return NativeApplyResult.APPLIED_PLAYER_DATA;

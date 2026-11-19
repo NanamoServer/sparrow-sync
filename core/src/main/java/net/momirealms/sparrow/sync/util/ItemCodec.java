@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public final class ItemCodec {
     private static final String SLOT_KEY = "slot";
@@ -98,12 +99,14 @@ public final class ItemCodec {
 
     /**
      * 解析单个物品, 需要时先做跨版本升级.
+     * 本服读不懂的内容按原版读档的做法剥离, 连可用部分都没有时返回 null.
      *
      * @param dataVersion 容器 Tag 记录的 Minecraft data version, 物品自身的 DataVersion 优先, 0 表示未知则跳过升级
-     * @throws IOException 当数据来自更高版本或无法解析时
+     * @param onUnreadable 接收本服读不懂的内容的描述, 物品完整可读时不调用
+     * @throws IOException 当数据来自更高版本时
      */
-    @NotNull
-    public static ItemStack loadItem(@NotNull CompoundTag tag, int dataVersion) throws IOException {
+    @Nullable
+    public static ItemStack loadItem(@NotNull CompoundTag tag, int dataVersion, @NotNull Consumer<String> onUnreadable) throws IOException {
         dataVersion = tag.getInt("DataVersion", dataVersion);
         int current = VersionHelper.WORLD_VERSION;
         if (dataVersion > current) {
@@ -113,12 +116,12 @@ public final class ItemCodec {
         if (dataVersion > 0 && dataVersion < current) {
             itemTag = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NBTOps.INSTANCE, itemTag), dataVersion, current).getValue();
         }
-        return ItemStack.CODEC.parse(MinecraftRegistryOps.sparrowNbt(), itemTag)
-                .getOrThrow(message -> new IOException("failed to parse item: " + message));
+        return ItemStack.CODEC.parse(MinecraftRegistryOps.sparrowNbt(), itemTag).resultOrPartial(onUnreadable).orElse(null);
     }
 
     /**
      * 解析稀疏物品列表为定长数组, 越界或冲突的物品重排进空槽.
+     * 单件物品里本服读不懂的内容记入结果, 其余物品照常载入.
      *
      * @param size 数据写入时的容器大小
      * @throws IOException 当任一条目结构损坏或来自更高版本时
@@ -127,6 +130,7 @@ public final class ItemCodec {
     public static LoadedItems loadItems(@NotNull ListTag list, int size, int dataVersion) throws IOException {
         ItemStack[] items = new ItemStack[size];
         List<ItemStack> overflow = new ArrayList<>();
+        List<Unreadable> unreadable = new ArrayList<>();
         int listSize = list.size();
         for (int i = 0; i < listSize; i++) {
             CompoundTag itemTag = list.getCompound(i);
@@ -134,14 +138,18 @@ public final class ItemCodec {
                 throw new IOException("item entry " + i + " is not a compound");
             }
             int slot = itemTag.getInt(SLOT_KEY, i);
-            ItemStack item = loadItem(itemTag, dataVersion);
+            ItemStack item = loadItem(itemTag, dataVersion, message -> unreadable.add(new Unreadable(slot, itemTag.getString("id"), message)));
+            // 整件都读不懂的物品没有可用部分, 槽位留空
+            if (item == null) continue;
+
             if (slot >= 0 && slot < size && items[slot] == null) {
                 items[slot] = item;
             } else {
                 overflow.add(item);
             }
         }
-        return place(items, overflow);
+        LoadedItems placed = place(items, overflow);
+        return new LoadedItems(placed.items(), placed.dropped(), unreadable);
     }
 
     /**
@@ -187,7 +195,22 @@ public final class ItemCodec {
      *
      * @param items   按槽位排列的物品, 空槽为 null
      * @param dropped 重排后仍放不下而被丢弃的物品数
+     * @param unreadable 解析时被剥离或整件丢弃的内容, 由应用侧告警
      */
-    public record LoadedItems(@Nullable ItemStack @NotNull [] items, int dropped) {
+    public record LoadedItems(@Nullable ItemStack @NotNull [] items, int dropped, @NotNull List<Unreadable> unreadable) {
+
+        public LoadedItems(@Nullable ItemStack @NotNull [] items, int dropped) {
+            this(items, dropped, List.of());
+        }
+    }
+
+    /**
+     * 一件物品里本服读不懂的内容.
+     *
+     * @param slot   物品在快照中的槽位
+     * @param id     物品 ID
+     * @param detail 物品 CODEC 给出的失败原因
+     */
+    public record Unreadable(int slot, @NotNull String id, @NotNull String detail) {
     }
 }

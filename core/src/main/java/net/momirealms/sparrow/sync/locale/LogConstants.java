@@ -140,6 +140,8 @@ public interface LogConstants {
     String DATA_APPLY_SKIPPED = "log.data.apply_skipped";
     String DATA_INVENTORY_DROPPED = "log.data.inventory_dropped";
     String DATA_ENDER_CHEST_DROPPED = "log.data.ender_chest_dropped";
+    String DATA_INVENTORY_ITEM_UNREADABLE = "log.data.inventory_item_unreadable";
+    String DATA_ENDER_CHEST_ITEM_UNREADABLE = "log.data.ender_chest_item_unreadable";
 
     String LOCALE_MISSING_FILE = "log.locale.missing_file";
 }
