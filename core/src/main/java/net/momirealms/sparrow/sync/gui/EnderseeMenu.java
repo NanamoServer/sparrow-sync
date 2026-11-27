@@ -3,10 +3,14 @@ package net.momirealms.sparrow.sync.gui;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.momirealms.sparrow.sync.locale.TranslationManager;
 import net.momirealms.sparrow.sync.proxy.craftbukkit.inventory.CraftItemStackProxy;
+import net.momirealms.sparrow.sync.proxy.minecraft.core.RegistryProxy;
+import net.momirealms.sparrow.sync.proxy.minecraft.resources.IdentifierProxy;
 import net.momirealms.sparrow.sync.util.ItemUtils;
 import net.momirealms.sparrow.sync.util.MinecraftComponents;
 import net.momirealms.sparrow.sync.util.PlayerUtils;
@@ -33,7 +37,9 @@ public final class EnderseeMenu {
     private static final Item FILLER;
 
     static {
-        ItemStack glass = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
+        Object id = IdentifierProxy.INSTANCE.newInstance("minecraft", "gray_stained_glass_pane");
+        ItemLike pane = (ItemLike) RegistryProxy.INSTANCE.getValue(BuiltInRegistries.ITEM, id);
+        ItemStack glass = new ItemStack(pane);
         ItemUtils.hideTooltips(glass);
         FILLER = Item.simple(CraftItemStackProxy.INSTANCE.asCraftMirror(glass));
     }
