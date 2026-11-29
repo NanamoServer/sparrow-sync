@@ -2,12 +2,11 @@ package net.momirealms.sparrow.sync.map.cache;
 
 import io.lettuce.core.SetArgs;
 import io.lettuce.core.api.async.RedisAsyncCommands;
-import io.netty.buffer.ByteBuf;
 import net.momirealms.sparrow.nbt.CompoundTag;
 import net.momirealms.sparrow.nbt.IntTag;
 import net.momirealms.sparrow.nbt.NBT;
 import net.momirealms.sparrow.nbt.StringTag;
-import net.momirealms.sparrow.redis.messagebroker.MessageBroker;
+import net.momirealms.sparrow.message.MessageBroker;
 import net.momirealms.sparrow.sync.map.data.MapData;
 import net.momirealms.sparrow.sync.map.data.MapIdentity;
 import net.momirealms.sparrow.sync.map.data.MapSource;
@@ -25,10 +24,10 @@ import java.util.concurrent.Executor;
 public final class RedisMapCache implements MapCache {
     private static final long TTL_SECONDS = 7 * 24 * 60 * 60;
     private final RedisAsyncCommands<byte[], byte[]> commands;
-    private final MessageBroker<ByteBuf> broker;
+    private final MessageBroker broker;
     private final Executor worker;
 
-    public RedisMapCache(@NotNull RedisAsyncCommands<byte[], byte[]> commands, @NotNull MessageBroker<ByteBuf> broker, @NotNull Executor worker) {
+    public RedisMapCache(@NotNull RedisAsyncCommands<byte[], byte[]> commands, @NotNull MessageBroker broker, @NotNull Executor worker) {
         this.commands = commands;
         this.broker = broker;
         this.worker = worker;
@@ -72,7 +71,7 @@ public final class RedisMapCache implements MapCache {
             }
         }, this.worker).thenCompose(bytes -> this.commands.set(this.key(identity.globalId()), bytes, SetArgs.Builder.ex(TTL_SECONDS)).toCompletableFuture())
                 // 等待 Redis 接受广播命令后完成发布, 各接收服随后异步刷新.
-                .thenCompose(ignored -> this.commands.publish(this.broker.channel(), this.broker.encode(new MapInvalidationMessage(identity.globalId()))).toCompletableFuture())
+                .thenCompose(ignored -> this.broker.publishAll(new MapInvalidationMessage(identity.globalId())))
                 .thenApply(ignored -> null);
     }
 

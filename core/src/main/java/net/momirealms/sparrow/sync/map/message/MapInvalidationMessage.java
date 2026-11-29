@@ -1,18 +1,17 @@
 package net.momirealms.sparrow.sync.map.message;
 
 import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageBroker;
-import net.momirealms.sparrow.redis.messagebroker.MessageIdentifier;
-import net.momirealms.sparrow.redis.messagebroker.RedisMessage;
-import net.momirealms.sparrow.redis.messagebroker.codec.MessageCodec;
+import net.momirealms.sparrow.message.MessageIdentifier;
+import net.momirealms.sparrow.message.message.OneWayMessage;
+import net.momirealms.sparrow.message.codec.MessageCodec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.IntConsumer;
 
-public final class MapInvalidationMessage implements RedisMessage<ByteBuf> {
+public final class MapInvalidationMessage extends OneWayMessage {
     public static final MessageIdentifier ID = MessageIdentifier.of("sparrow_sync", "map_invalidation");
-    public static final MessageCodec<ByteBuf, MapInvalidationMessage> CODEC = RedisMessage.codec(MapInvalidationMessage::write, MapInvalidationMessage::new);
+    public static final MessageCodec<MapInvalidationMessage> CODEC = MessageCodec.of(MapInvalidationMessage::write, MapInvalidationMessage::new);
     private static volatile @Nullable IntConsumer listener; // 未启用或关闭时为 null
     private final int globalId; // 需要重新读取的全局地图 ID (负数)
 
@@ -42,7 +41,7 @@ public final class MapInvalidationMessage implements RedisMessage<ByteBuf> {
     }
 
     @Override
-    public void handle(@NotNull MessageBroker<ByteBuf> broker) {
+    public void handle() {
         IntConsumer listener = MapInvalidationMessage.listener;
         if (listener != null) {
             listener.accept(this.globalId);

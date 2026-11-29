@@ -6,8 +6,6 @@ import io.lettuce.core.RedisException;
 import io.lettuce.core.ScanArgs;
 import io.lettuce.core.SetArgs;
 import io.lettuce.core.api.sync.RedisCommands;
-import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageBroker;
 import net.momirealms.sparrow.sync.locale.TranslationManager;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import net.momirealms.sparrow.sync.plugin.configuration.ServerConfig;
@@ -153,10 +151,9 @@ public final class PlayerDirectory {
             } else {
                 commands.hdel(this.rosterKey, name.getBytes(StandardCharsets.UTF_8));
             }
-            MessageBroker<ByteBuf> broker = this.plugin.messageBrokerManager().broker();
             // Redis 接受名单变更后再广播, 写入或通知失败由周期校准补齐.
             if (!this.closed) {
-                commands.publish(broker.channel(), broker.encode(message));
+                this.plugin.messageBrokerManager().broker().publishOthers(message).join();
             }
         });
     }

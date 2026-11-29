@@ -1,10 +1,9 @@
 package net.momirealms.sparrow.sync.cluster.message;
 
 import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageIdentifier;
-import net.momirealms.sparrow.redis.messagebroker.RedisMessage;
-import net.momirealms.sparrow.redis.messagebroker.codec.MessageCodec;
-import net.momirealms.sparrow.redis.messagebroker.message.TwoWayRequestMessage;
+import net.momirealms.sparrow.message.MessageIdentifier;
+import net.momirealms.sparrow.message.codec.MessageCodec;
+import net.momirealms.sparrow.message.message.TwoWayRequestMessage;
 import net.momirealms.sparrow.sync.cluster.RemoteSnapshotManager;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import net.momirealms.sparrow.sync.snapshot.operation.SnapshotRestoreResult;
@@ -15,9 +14,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public final class SnapshotRestoreRequestMessage extends TwoWayRequestMessage<ByteBuf, SnapshotRestoreResponseMessage> {
+public final class SnapshotRestoreRequestMessage extends TwoWayRequestMessage<SnapshotRestoreResponseMessage> {
     public static final MessageIdentifier ID = MessageIdentifier.of("sparrow_sync", "snapshot_restore_request");
-    public static final MessageCodec<ByteBuf, SnapshotRestoreRequestMessage> CODEC = RedisMessage.codec(SnapshotRestoreRequestMessage::write, SnapshotRestoreRequestMessage::new);
+    public static final MessageCodec<SnapshotRestoreRequestMessage> CODEC = MessageCodec.of(SnapshotRestoreRequestMessage::write, SnapshotRestoreRequestMessage::new);
     private final @Nullable RemoteSnapshotManager receiver = SparrowSync.instance().remoteSnapshotManager();
     private final UUID playerId;
     private final UUID snapshotId;
@@ -28,14 +27,11 @@ public final class SnapshotRestoreRequestMessage extends TwoWayRequestMessage<By
     }
 
     private SnapshotRestoreRequestMessage(ByteBuf buffer) {
-        super(buffer);
         this.playerId = new UUID(buffer.readLong(), buffer.readLong());
         this.snapshotId = new UUID(buffer.readLong(), buffer.readLong());
     }
 
-    @Override
-    protected void write(ByteBuf buffer) {
-        super.write(buffer);
+    private void write(ByteBuf buffer) {
         buffer.writeLong(this.playerId.getMostSignificantBits());
         buffer.writeLong(this.playerId.getLeastSignificantBits());
         buffer.writeLong(this.snapshotId.getMostSignificantBits());

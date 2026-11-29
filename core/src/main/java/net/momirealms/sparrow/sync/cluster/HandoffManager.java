@@ -2,14 +2,15 @@ package net.momirealms.sparrow.sync.cluster;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageBroker;
+import net.momirealms.sparrow.message.MessageBroker;
+import net.momirealms.sparrow.message.exception.RemoteMessageException;
 import net.momirealms.sparrow.sync.cluster.message.HandoffRequestMessage;
 import net.momirealms.sparrow.sync.cluster.message.HandoffResponseMessage;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -22,7 +23,7 @@ public final class HandoffManager {
     private static final long DEAD_SILENCE_MILLIS = 5000;    // 连续探测失败多久后尝试接管锁
 
     private SparrowSync plugin;
-    private MessageBroker<ByteBuf> broker;
+    private MessageBroker broker;
     private SessionLock lock;
     private String instanceId;
     private Predicate<UUID> hasSession;
@@ -94,9 +95,12 @@ public final class HandoffManager {
             probe.future.completeExceptionally(new IllegalStateException("session lock has an unsupported format: " + probe.observed));
             return;
         }
-        this.broker.publishTwoWay(new HandoffRequestMessage(probe.player, probe.holder.instanceId()), probe.holder.serverId())
-                .orTimeout(this.probeTimeoutMillis, TimeUnit.MILLISECONDS)
+        this.broker.publishTwoWay(new HandoffRequestMessage(probe.player, probe.holder.instanceId()), probe.holder.serverId(), Duration.ofMillis(this.probeTimeoutMillis))
                 .whenComplete((response, throwable) -> {
+                    if (throwable instanceof RemoteMessageException) {
+                        probe.future.completeExceptionally(throwable);
+                        return;
+                    }
                     // 连续探测失败达到阈值后尝试接管锁
                     if (throwable != null) {
                         long now = System.nanoTime();

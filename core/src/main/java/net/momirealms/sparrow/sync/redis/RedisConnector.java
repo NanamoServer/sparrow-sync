@@ -7,8 +7,8 @@ import io.lettuce.core.RedisException;
 import io.lettuce.core.RedisURI;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.codec.ByteArrayCodec;
-import net.momirealms.sparrow.redis.messagebroker.connection.PubSubRedisConnection;
-import net.momirealms.sparrow.redis.messagebroker.connection.RedisConnection;
+import net.momirealms.sparrow.message.connection.LettuceRedisConnection;
+import net.momirealms.sparrow.message.connection.RedisConnection;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import net.momirealms.sparrow.sync.plugin.configuration.PluginConfig;
 import net.momirealms.sparrow.sync.locale.LogConstants;
@@ -29,7 +29,7 @@ public final class RedisConnector {
 
     private volatile RedisClient client;
     private volatile StatefulRedisConnection<byte[], byte[]> connection;  // 锁命令
-    private volatile PubSubRedisConnection brokerConnection;              // 消息 broker 的命令与 Pub/Sub
+    private volatile LettuceRedisConnection brokerConnection;              // 消息 broker 的命令与 Pub/Sub
 
     public RedisConnector(@NotNull SparrowSync plugin) {
         this.plugin = plugin;
@@ -46,7 +46,7 @@ public final class RedisConnector {
         this.database = uri.getDatabase();
         this.client = RedisClient.create(uri);
         this.connection = this.client.connect(ByteArrayCodec.INSTANCE);
-        this.brokerConnection = new PubSubRedisConnection(this.client);
+        this.brokerConnection = new LettuceRedisConnection(this.client);
         this.verifyRedisVersion();
         this.logger.info(LogCategory.LIFECYCLE, LogConstants.REDIS_READY);
     }
@@ -99,7 +99,7 @@ public final class RedisConnector {
     }
 
     public void shutdown() {
-        PubSubRedisConnection brokerConnection = this.brokerConnection;
+        LettuceRedisConnection brokerConnection = this.brokerConnection;
         if (brokerConnection != null) brokerConnection.close();
         StatefulRedisConnection<byte[], byte[]> connection = this.connection;
         if (connection != null) connection.close();

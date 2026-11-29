@@ -3,8 +3,7 @@ package net.momirealms.sparrow.sync.redis.heartbeats;
 import io.lettuce.core.ScriptOutputType;
 import io.lettuce.core.SetArgs;
 import io.lettuce.core.api.sync.RedisCommands;
-import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageBroker;
+import net.momirealms.sparrow.message.MessageBroker;
 import net.momirealms.sparrow.sync.locale.LogConstants;
 import net.momirealms.sparrow.sync.locale.TranslationManager;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
@@ -17,6 +16,7 @@ import net.momirealms.sparrow.sync.cluster.SessionLock;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import java.time.Duration;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
@@ -41,7 +41,7 @@ public final class ServerHeartBeats {
 
     private SparrowSync plugin;
     private RedisConnector connector;
-    private MessageBroker<ByteBuf> broker;
+    private MessageBroker broker;
     private SessionLock lock;
     private SyncLogger logger;
     private String serverId;
@@ -117,8 +117,7 @@ public final class ServerHeartBeats {
     // 定向探测持有同 id 的服务器, 等出应答即在线.
     private boolean probeHolder() {
         try {
-            this.broker.publishTwoWay(new ServerProbeMessage(this.instanceId), this.serverId)
-                    .orTimeout(this.probeWaitMillis, TimeUnit.MILLISECONDS)
+            this.broker.publishTwoWay(new ServerProbeMessage(this.instanceId), this.serverId, Duration.ofMillis(this.probeWaitMillis))
                     .join();
             return true;
         } catch (CompletionException exception) {

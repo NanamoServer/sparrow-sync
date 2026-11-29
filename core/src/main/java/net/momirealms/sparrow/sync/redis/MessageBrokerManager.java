@@ -1,8 +1,7 @@
 package net.momirealms.sparrow.sync.redis;
 
-import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.Logger;
-import net.momirealms.sparrow.redis.messagebroker.MessageBroker;
+import net.momirealms.sparrow.message.Logger;
+import net.momirealms.sparrow.message.MessageBroker;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import net.momirealms.sparrow.sync.player.PlayerPresenceMessage;
 import net.momirealms.sparrow.sync.cluster.message.SnapshotCaptureRequestMessage;
@@ -18,7 +17,6 @@ import net.momirealms.sparrow.sync.redis.heartbeats.ServerProbeMessage;
 import net.momirealms.sparrow.sync.redis.heartbeats.ServerProbeResponseMessage;
 import org.jetbrains.annotations.NotNull;
 
-import java.nio.charset.StandardCharsets;
 
 public final class MessageBrokerManager {
     private final SparrowSync plugin;
@@ -26,7 +24,7 @@ public final class MessageBrokerManager {
     private String serverId;
     private SyncLogger logger;
 
-    private volatile MessageBroker<ByteBuf> broker;
+    private volatile MessageBroker broker;
 
     public MessageBrokerManager(@NotNull SparrowSync plugin) {
         this.plugin = plugin;
@@ -41,8 +39,8 @@ public final class MessageBrokerManager {
 
     public void initialize() {
         // Redis Pub/Sub 跨数据库共享频道, 将连接的数据库编号写入频道名以隔离通知与请求.
-        MessageBroker<ByteBuf> broker = MessageBroker.<ByteBuf>builder(byteBuf -> byteBuf)
-                .channel(("sparrow-sync:db:" + this.connector.database() + ":messages").getBytes(StandardCharsets.UTF_8))
+        MessageBroker broker = MessageBroker.builder()
+                .appId("sparrow-sync:db:" + this.connector.database() + ":messages")
                 .serverId(this.serverId)
                 .logger(new BrokerLogger(this.logger))
                 .connection(this.connector.brokerConnection())
@@ -62,13 +60,13 @@ public final class MessageBrokerManager {
     }
 
     @NotNull
-    public MessageBroker<ByteBuf> broker() {
+    public MessageBroker broker() {
         return this.broker;
     }
 
     // 只退订频道, 连接与 client 的关闭归 RedisConnector
     public void shutdown() {
-        MessageBroker<ByteBuf> broker = this.broker;
+        MessageBroker broker = this.broker;
         if (broker != null) broker.unsubscribe();
     }
 

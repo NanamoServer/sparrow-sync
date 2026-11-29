@@ -13,6 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.List;
@@ -35,7 +36,7 @@ public final class RemoteSnapshotManager {
         return this.plugin.redisConnector().connection().async().get(heartbeat).toCompletableFuture().thenCompose(value -> {
             if (this.closed || value == null) return CompletableFuture.completedFuture(SnapshotCaptureResult.OFFLINE);
             return this.plugin.messageBrokerManager().broker()
-                    .publishTwoWay(new SnapshotCaptureRequestMessage(playerId, cause), serverId)
+                    .publishTwoWay(new SnapshotCaptureRequestMessage(playerId, cause), serverId, Duration.ofSeconds(30))
                     .thenApply(SnapshotCaptureResponseMessage::result);
         }).orTimeout(30, TimeUnit.SECONDS).exceptionally(failure -> SnapshotCaptureResult.UNAVAILABLE);
     }
@@ -60,7 +61,7 @@ public final class RemoteSnapshotManager {
         return this.plugin.redisConnector().connection().async().get(heartbeat).toCompletableFuture().thenCompose(value -> {
             if (this.closed || value == null) return CompletableFuture.completedFuture(SnapshotRestoreResult.OFFLINE);
             return this.plugin.messageBrokerManager().broker()
-                    .publishTwoWay(new SnapshotRestoreRequestMessage(playerId, snapshotId), serverId)
+                    .publishTwoWay(new SnapshotRestoreRequestMessage(playerId, snapshotId), serverId, Duration.ofSeconds(30))
                     .thenApply(SnapshotRestoreResponseMessage::result);
         }).orTimeout(30, TimeUnit.SECONDS).exceptionally(failure -> SnapshotRestoreResult.UNAVAILABLE);
     }

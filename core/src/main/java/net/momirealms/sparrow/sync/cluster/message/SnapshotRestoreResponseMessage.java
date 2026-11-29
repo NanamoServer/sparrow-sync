@@ -1,11 +1,10 @@
 package net.momirealms.sparrow.sync.cluster.message;
 
 import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageIdentifier;
-import net.momirealms.sparrow.redis.messagebroker.RedisMessage;
-import net.momirealms.sparrow.redis.messagebroker.codec.MessageCodec;
-import net.momirealms.sparrow.redis.messagebroker.message.TwoWayResponseMessage;
-import net.momirealms.sparrow.redis.messagebroker.util.ByteBufHelper;
+import net.momirealms.sparrow.message.MessageIdentifier;
+import net.momirealms.sparrow.message.codec.MessageCodec;
+import net.momirealms.sparrow.message.message.TwoWayResponseMessage;
+import net.momirealms.sparrow.message.util.ByteBufHelper;
 import net.momirealms.sparrow.sync.snapshot.data.DataKey;
 import net.momirealms.sparrow.sync.snapshot.operation.SnapshotRestoreResult;
 import org.jetbrains.annotations.NotNull;
@@ -14,9 +13,9 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class SnapshotRestoreResponseMessage extends TwoWayResponseMessage<ByteBuf> {
+public final class SnapshotRestoreResponseMessage extends TwoWayResponseMessage {
     public static final MessageIdentifier ID = MessageIdentifier.of("sparrow_sync", "snapshot_restore_response");
-    public static final MessageCodec<ByteBuf, SnapshotRestoreResponseMessage> CODEC = RedisMessage.codec(SnapshotRestoreResponseMessage::write, SnapshotRestoreResponseMessage::new);
+    public static final MessageCodec<SnapshotRestoreResponseMessage> CODEC = MessageCodec.of(SnapshotRestoreResponseMessage::write, SnapshotRestoreResponseMessage::new);
     private static final SnapshotRestoreResult.Stage[] STAGES = SnapshotRestoreResult.Stage.values();
 
     private final SnapshotRestoreResult result;
@@ -26,7 +25,6 @@ public final class SnapshotRestoreResponseMessage extends TwoWayResponseMessage<
     }
 
     private SnapshotRestoreResponseMessage(ByteBuf buffer) {
-        super(buffer);
         this.result = switch (buffer.readUnsignedByte()) {
             case 0 -> new SnapshotRestoreResult.Restored(new UUID(buffer.readLong(), buffer.readLong()), readSkipped(buffer));
             case 1 -> new SnapshotRestoreResult.RestoredOffline(new UUID(buffer.readLong(), buffer.readLong()));
@@ -40,9 +38,7 @@ public final class SnapshotRestoreResponseMessage extends TwoWayResponseMessage<
         };
     }
 
-    @Override
-    protected void write(ByteBuf buffer) {
-        super.write(buffer);
+    private void write(ByteBuf buffer) {
         switch (this.result) {
             case SnapshotRestoreResult.Restored saved -> {
                 buffer.writeByte(0);

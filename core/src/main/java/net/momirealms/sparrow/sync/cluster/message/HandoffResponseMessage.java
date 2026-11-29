@@ -1,15 +1,14 @@
 package net.momirealms.sparrow.sync.cluster.message;
 
 import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageIdentifier;
-import net.momirealms.sparrow.redis.messagebroker.RedisMessage;
-import net.momirealms.sparrow.redis.messagebroker.codec.MessageCodec;
-import net.momirealms.sparrow.redis.messagebroker.message.TwoWayResponseMessage;
+import net.momirealms.sparrow.message.MessageIdentifier;
+import net.momirealms.sparrow.message.codec.MessageCodec;
+import net.momirealms.sparrow.message.message.TwoWayResponseMessage;
 import org.jetbrains.annotations.NotNull;
 
-public final class HandoffResponseMessage extends TwoWayResponseMessage<ByteBuf> {
+public final class HandoffResponseMessage extends TwoWayResponseMessage {
     public static final MessageIdentifier ID = MessageIdentifier.of("sparrow_sync", "handoff_response");
-    public static final MessageCodec<ByteBuf, HandoffResponseMessage> CODEC = RedisMessage.codec(HandoffResponseMessage::write, HandoffResponseMessage::new);
+    public static final MessageCodec<HandoffResponseMessage> CODEC = MessageCodec.of(HandoffResponseMessage::write, HandoffResponseMessage::new);
 
     private final Status status;
 
@@ -18,13 +17,10 @@ public final class HandoffResponseMessage extends TwoWayResponseMessage<ByteBuf>
     }
 
     private HandoffResponseMessage(ByteBuf buf) {
-        super(buf);
         this.status = Status.VALUES[buf.readByte()];
     }
 
-    @Override
-    protected void write(ByteBuf buf) {
-        super.write(buf);
+    private void write(ByteBuf buf) {
         buf.writeByte(this.status.ordinal());
     }
 

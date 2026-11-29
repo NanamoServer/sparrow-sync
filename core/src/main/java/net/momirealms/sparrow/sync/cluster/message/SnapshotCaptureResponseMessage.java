@@ -1,18 +1,17 @@
 package net.momirealms.sparrow.sync.cluster.message;
 
 import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageIdentifier;
-import net.momirealms.sparrow.redis.messagebroker.RedisMessage;
-import net.momirealms.sparrow.redis.messagebroker.codec.MessageCodec;
-import net.momirealms.sparrow.redis.messagebroker.message.TwoWayResponseMessage;
+import net.momirealms.sparrow.message.MessageIdentifier;
+import net.momirealms.sparrow.message.codec.MessageCodec;
+import net.momirealms.sparrow.message.message.TwoWayResponseMessage;
 import net.momirealms.sparrow.sync.snapshot.operation.SnapshotCaptureResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public final class SnapshotCaptureResponseMessage extends TwoWayResponseMessage<ByteBuf> {
+public final class SnapshotCaptureResponseMessage extends TwoWayResponseMessage {
     public static final MessageIdentifier ID = MessageIdentifier.of("sparrow_sync", "snapshot_capture_response");
-    public static final MessageCodec<ByteBuf, SnapshotCaptureResponseMessage> CODEC = RedisMessage.codec(SnapshotCaptureResponseMessage::write, SnapshotCaptureResponseMessage::new);
+    public static final MessageCodec<SnapshotCaptureResponseMessage> CODEC = MessageCodec.of(SnapshotCaptureResponseMessage::write, SnapshotCaptureResponseMessage::new);
     private final SnapshotCaptureResult result;
 
     public SnapshotCaptureResponseMessage(@NotNull SnapshotCaptureResult result) {
@@ -20,7 +19,6 @@ public final class SnapshotCaptureResponseMessage extends TwoWayResponseMessage<
     }
 
     private SnapshotCaptureResponseMessage(ByteBuf buffer) {
-        super(buffer);
         this.result = switch (buffer.readUnsignedByte()) {
             case 0 -> new SnapshotCaptureResult.Captured(new UUID(buffer.readLong(), buffer.readLong()));
             case 1 -> SnapshotCaptureResult.OFFLINE;
@@ -31,9 +29,7 @@ public final class SnapshotCaptureResponseMessage extends TwoWayResponseMessage<
         };
     }
 
-    @Override
-    protected void write(ByteBuf buffer) {
-        super.write(buffer);
+    private void write(ByteBuf buffer) {
         switch (this.result) {
             case SnapshotCaptureResult.Captured saved -> {
                 buffer.writeByte(0);

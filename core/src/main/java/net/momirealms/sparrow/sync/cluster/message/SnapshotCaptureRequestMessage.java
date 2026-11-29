@@ -1,11 +1,10 @@
 package net.momirealms.sparrow.sync.cluster.message;
 
 import io.netty.buffer.ByteBuf;
-import net.momirealms.sparrow.redis.messagebroker.MessageIdentifier;
-import net.momirealms.sparrow.redis.messagebroker.RedisMessage;
-import net.momirealms.sparrow.redis.messagebroker.codec.MessageCodec;
-import net.momirealms.sparrow.redis.messagebroker.message.TwoWayRequestMessage;
-import net.momirealms.sparrow.redis.messagebroker.util.ByteBufHelper;
+import net.momirealms.sparrow.message.MessageIdentifier;
+import net.momirealms.sparrow.message.codec.MessageCodec;
+import net.momirealms.sparrow.message.message.TwoWayRequestMessage;
+import net.momirealms.sparrow.message.util.ByteBufHelper;
 import net.momirealms.sparrow.sync.cluster.RemoteSnapshotManager;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import net.momirealms.sparrow.sync.snapshot.operation.SnapshotCaptureResult;
@@ -17,9 +16,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public final class SnapshotCaptureRequestMessage extends TwoWayRequestMessage<ByteBuf, SnapshotCaptureResponseMessage> {
+public final class SnapshotCaptureRequestMessage extends TwoWayRequestMessage<SnapshotCaptureResponseMessage> {
     public static final MessageIdentifier ID = MessageIdentifier.of("sparrow_sync", "snapshot_capture_request");
-    public static final MessageCodec<ByteBuf, SnapshotCaptureRequestMessage> CODEC = RedisMessage.codec(SnapshotCaptureRequestMessage::write, SnapshotCaptureRequestMessage::new);
+    public static final MessageCodec<SnapshotCaptureRequestMessage> CODEC = MessageCodec.of(SnapshotCaptureRequestMessage::write, SnapshotCaptureRequestMessage::new);
     private final @Nullable RemoteSnapshotManager receiver = SparrowSync.instance().remoteSnapshotManager();
     private final UUID playerId;
     private final SaveCause cause;
@@ -30,14 +29,11 @@ public final class SnapshotCaptureRequestMessage extends TwoWayRequestMessage<By
     }
 
     private SnapshotCaptureRequestMessage(ByteBuf buffer) {
-        super(buffer);
         this.playerId = new UUID(buffer.readLong(), buffer.readLong());
         this.cause = SaveCause.byName(ByteBufHelper.readUtf8(buffer, 64));
     }
 
-    @Override
-    protected void write(ByteBuf buffer) {
-        super.write(buffer);
+    private void write(ByteBuf buffer) {
         buffer.writeLong(this.playerId.getMostSignificantBits());
         buffer.writeLong(this.playerId.getLeastSignificantBits());
         ByteBufHelper.writeUtf8(buffer, this.cause.name(), 64);
