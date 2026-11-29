@@ -10,7 +10,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.Type;
 import java.util.Map;
 import java.util.Set;
 
-@ReflectionProxy(name = "net.minecraft.server.PlayerAdvancements", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.server.PlayerAdvancements")
 public interface PlayerAdvancementsProxy {
     PlayerAdvancementsProxy INSTANCE = ASMProxyFactory.create(PlayerAdvancementsProxy.class);
 
@@ -32,9 +32,6 @@ public interface PlayerAdvancementsProxy {
     @MethodInvoker(name = "markForVisibilityUpdate")
     void markForVisibilityUpdate(Object target, @Type(name = "net.minecraft.advancements.AdvancementHolder") Object advancement);
 
-    @MethodInvoker(name = "flushDirty", activeIf = "version=1.21.4")
-    void flushDirty(Object target, @Type(name = "net.minecraft.server.level.ServerPlayer") Object player);
-
-    @MethodInvoker(name = "flushDirty", activeIf = "min_version=1.21.5")
-    void flushDirty$0(Object target, @Type(name = "net.minecraft.server.level.ServerPlayer") Object player, boolean showAdvancements);
+    @MethodInvoker(name = "flushDirty")
+    void flushDirty(Object target, @Type(name = "net.minecraft.server.level.ServerPlayer") Object player, boolean showAdvancements);
 }

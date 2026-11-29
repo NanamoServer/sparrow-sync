@@ -3,10 +3,10 @@ package net.momirealms.sparrow.sync.gui;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.ItemLore;
 import net.momirealms.sparrow.sync.locale.TranslationManager;
 import net.momirealms.sparrow.sync.proxy.craftbukkit.inventory.CraftItemStackProxy;
-import net.momirealms.sparrow.sync.proxy.minecraft.world.item.component.ResolvableProfileProxy;
 import net.momirealms.sparrow.sync.util.MinecraftComponents;
 import net.momirealms.sparrow.sync.util.ItemUtils;
 import net.momirealms.sparrow.sync.util.PlayerUtils;
@@ -156,7 +156,7 @@ public final class SnapshotListGui {
                     Player online = player == null ? null : Bukkit.getPlayer(player.uuid());
                     if (online != null) {
                         CraftItemStackProxy.INSTANCE.getHandle(head)
-                                .set(DataComponents.PROFILE, ResolvableProfileProxy.INSTANCE.createResolved(((CraftPlayer) online).getProfile()));
+                                .set(DataComponents.PROFILE, ResolvableProfile.createResolved(((CraftPlayer) online).getProfile()));
                     }
                     return head;
                 })

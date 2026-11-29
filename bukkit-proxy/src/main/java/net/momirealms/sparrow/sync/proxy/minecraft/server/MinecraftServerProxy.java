@@ -6,7 +6,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.FieldGetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.MethodInvoker;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
-@ReflectionProxy(name = "net.minecraft.server.MinecraftServer", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.server.MinecraftServer")
 public interface MinecraftServerProxy {
     MinecraftServerProxy INSTANCE = ASMProxyFactory.create(MinecraftServerProxy.class);
 

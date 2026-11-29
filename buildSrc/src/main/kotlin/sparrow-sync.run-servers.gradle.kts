@@ -10,9 +10,6 @@ plugins {
 
 val runTemplatesDirectory = rootProject.layout.projectDirectory.dir("buildSrc/run-templates")
 val paperConfigurationVersions = mapOf(
-    "1.21.4" to "29",
-    "1.21.8" to "30",
-    "1.21.10" to "31",
     "1.21.11" to "31",
     "26.1.2" to "31",
     "26.2" to "31",

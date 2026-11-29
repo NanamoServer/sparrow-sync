@@ -1,6 +1,5 @@
 package net.momirealms.sparrow.sync.snapshot.codec;
 
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.nbt.TagParser;
 import net.momirealms.sparrow.nbt.CompoundTag;
@@ -8,14 +7,12 @@ import net.momirealms.sparrow.nbt.NBT;
 import net.momirealms.sparrow.nbt.Tag;
 import net.momirealms.sparrow.nbt.codec.NBTOps;
 import net.momirealms.sparrow.nbt.visitor.CompactStringTagVisitor;
-import net.momirealms.sparrow.sync.proxy.minecraft.nbt.TagParserProxy;
 import net.momirealms.sparrow.sync.snapshot.codec.upgrade.SnapshotUpgradePipeline;
 import net.momirealms.sparrow.sync.snapshot.data.DataKey;
 import net.momirealms.sparrow.sync.snapshot.exception.FormatException.InvalidReason;
 import net.momirealms.sparrow.sync.snapshot.exception.FormatException;
 import net.momirealms.sparrow.sync.snapshot.model.Snapshot;
 import net.momirealms.sparrow.sync.snapshot.model.SnapshotMeta;
-import net.momirealms.sparrow.sync.util.VersionHelper;
 import org.bson.Document;
 import org.bson.json.JsonWriterSettings;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +29,7 @@ import java.util.UUID;
 public final class JsonSnapshotCodec implements SnapshotCodec<String> {
     static final String FIELD_FORMAT = "format";    // JSON 的格式版本保存在顶层字段
 
-    private static final Object SNBT_PARSER = VersionHelper.isOrAbove1_21_5 ? TagParserProxy.INSTANCE.create(NBTOps.INSTANCE) : null;
+    private static final TagParser<Tag> SNBT_PARSER = TagParser.create(NBTOps.INSTANCE);
     private static final JsonWriterSettings JSON_WRITER = JsonWriterSettings.builder().indent(true).build();
 
     @Override
@@ -97,7 +94,7 @@ public final class JsonSnapshotCodec implements SnapshotCodec<String> {
                     throw new IOException("data '" + entry.getKey() + "' must be an SNBT string");
                 }
                 try {
-                    data.put(entry.getKey(), parseSnbt(snbt));
+                    data.put(entry.getKey(), SNBT_PARSER.parseFully(snbt));
                 } catch (CommandSyntaxException exception) {
                     throw new IOException("data '" + entry.getKey() + "': " + exception.getMessage());
                 }
@@ -105,16 +102,6 @@ public final class JsonSnapshotCodec implements SnapshotCodec<String> {
         }
         root.put(SnapshotNBTCodec.FIELD_DATA, data);
         return root;
-    }
-
-    private static Tag parseSnbt(String input) throws CommandSyntaxException {
-        if (SNBT_PARSER != null) return (Tag) TagParserProxy.INSTANCE.parseFully(SNBT_PARSER, input);
-        StringReader reader = new StringReader(input);
-        TagParserProxy parser = TagParserProxy.INSTANCE;
-        net.minecraft.nbt.Tag nativeTag = (net.minecraft.nbt.Tag) parser.readValue(parser.newInstance(reader));
-        reader.skipWhitespace();
-        if (reader.canRead()) throw TagParser.ERROR_TRAILING_DATA.createWithContext(reader);
-        return (Tag) net.minecraft.nbt.NbtOps.INSTANCE.convertTo(NBTOps.INSTANCE, nativeTag);
     }
 
     private static String requireString(Document document, String field) {

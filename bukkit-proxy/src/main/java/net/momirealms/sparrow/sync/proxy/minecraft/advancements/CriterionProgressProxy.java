@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
 
-@ReflectionProxy(name = "net.minecraft.advancements.CriterionProgress", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.advancements.CriterionProgress")
 public interface CriterionProgressProxy {
     CriterionProgressProxy INSTANCE = ASMProxyFactory.create(CriterionProgressProxy.class);
 

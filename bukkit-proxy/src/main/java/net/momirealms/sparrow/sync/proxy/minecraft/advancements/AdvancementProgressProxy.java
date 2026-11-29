@@ -6,7 +6,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
 import java.util.Map;
 
-@ReflectionProxy(name = "net.minecraft.advancements.AdvancementProgress", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.advancements.AdvancementProgress")
 public interface AdvancementProgressProxy {
     AdvancementProgressProxy INSTANCE = ASMProxyFactory.create(AdvancementProgressProxy.class);
 

@@ -1,6 +1,5 @@
 package net.momirealms.sparrow.sync.map;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.HolderLookup;
@@ -18,7 +17,6 @@ import net.momirealms.sparrow.nbt.Tag;
 import net.momirealms.sparrow.nbt.codec.NBTOps;
 import net.momirealms.sparrow.sync.map.data.MapData;
 import net.momirealms.sparrow.sync.map.data.MapIdentity;
-import net.momirealms.sparrow.sync.proxy.minecraft.nbt.CompoundTagProxy;
 import net.momirealms.sparrow.sync.proxy.minecraft.world.level.saveddata.maps.MapItemSavedDataProxy;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -32,13 +30,10 @@ import java.util.Objects;
 // 转换原版地图与同步数据, 更新本服地图副本.
 @ApiStatus.Internal
 public final class NativeMapAdapter {
-    private final HolderLookup.Provider registries;
     private final DynamicOps<Tag> ops; // 带有当前注册表的 NBT 编解码上下文
     private final int dataVersion;
-    private final Codec<MapItemSavedData> codec = MapItemSavedDataProxy.INSTANCE.getCodec(); // 旧版本没有 Codec, 使用 load/save
 
     public NativeMapAdapter(@NotNull HolderLookup.Provider registries, int dataVersion) {
-        this.registries = registries;
         this.ops = registries.createSerializationContext(NBTOps.INSTANCE);
         this.dataVersion = dataVersion;
     }
@@ -60,7 +55,7 @@ public final class NativeMapAdapter {
         data = storage.cached(mapId);
         if (data != null) return this.capture(data);
         if (root == null) return null;
-        net.minecraft.nbt.Tag content = CompoundTagProxy.INSTANCE.getTags(root).get("data");
+        net.minecraft.nbt.Tag content = root.get("data");
         if (!(content instanceof net.minecraft.nbt.CompoundTag)) {
             throw new IOException("map file contains no map data: " + mapId);
         }
@@ -69,9 +64,7 @@ public final class NativeMapAdapter {
 
     private MapData capture(MapItemSavedData data) {
         // 原版更新地图时不锁定 data. 集合可并发遍历, 但像素可能包含更新中的画面.
-        Tag tag = this.codec == null
-                ? NbtOps.INSTANCE.convertTo(NBTOps.INSTANCE, MapItemSavedDataProxy.INSTANCE.save(data, new net.minecraft.nbt.CompoundTag(), this.registries))
-                : this.codec.encodeStart(this.ops, data).getOrThrow();
+        Tag tag = MapItemSavedData.CODEC.encodeStart(this.ops, data).getOrThrow();
         return new MapData(this.dataVersion, (CompoundTag) tag);
     }
 
@@ -97,10 +90,7 @@ public final class NativeMapAdapter {
         tag.remove("UUIDMost");
         tag.remove("UUIDLeast");
         tag.remove("frames");
-        if (this.codec == null) {
-            return MapItemSavedDataProxy.INSTANCE.load((net.minecraft.nbt.CompoundTag) NBTOps.INSTANCE.convertTo(NbtOps.INSTANCE, tag), this.registries);
-        }
-        return this.codec.parse(this.ops, tag)
+        return MapItemSavedData.CODEC.parse(this.ops, tag)
                 .getOrThrow(message -> new IOException("failed to decode map: " + message));
     }
 

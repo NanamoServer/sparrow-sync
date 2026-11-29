@@ -1,7 +1,6 @@
 package net.momirealms.sparrow.sync.plugin.dependency;
 
 import net.momirealms.sparrow.sync.plugin.dependency.transform.LettuceTransformer;
-import net.momirealms.sparrow.sync.util.VersionHelper;
 
 public final class Dependencies {
     private Dependencies() {}
@@ -310,7 +309,14 @@ public final class Dependencies {
     /**
      * Lettuce
      */
-    public static final Dependency LETTUCE = createLettuce();
+    public static final Dependency LETTUCE = Dependency.builder()
+            .groupId("io{}lettuce")
+            .artifactId("lettuce-core")
+            .version(DependencyVersions.LETTUCE)
+            .addRelocation("netty{}handler{}codec{}dns", "io{}netty{}handler{}codec{}dns")
+            .addRelocation("netty{}resolver{}dns", "io{}netty{}resolver{}dns")
+            .transformer(new LettuceTransformer())
+            .build();
 
     public static final Dependency JACKSON_CORE = Dependency.builder()
             .groupId("tools{}jackson{}core")
@@ -339,20 +345,20 @@ public final class Dependencies {
     public static final Dependency NETTY_RESOLVER = Dependency.builder()
             .groupId("io{}netty")
             .artifactId("netty-resolver")
-            .version(VersionHelper.isOrAbove1_21_11 ? DependencyVersions.NETTY : DependencyVersions.NETTY_LEGACY)
+            .version(DependencyVersions.NETTY)
             .build();
 
     public static final Dependency NETTY_RESOLVER_DNS = Dependency.builder()
             .groupId("io{}netty")
             .artifactId("netty-resolver-dns")
-            .version(VersionHelper.isOrAbove1_21_11 ? DependencyVersions.NETTY : DependencyVersions.NETTY_LEGACY)
+            .version(DependencyVersions.NETTY)
             .addRelocations(LETTUCE.relocations())
             .build();
 
     public static final Dependency NETTY_CODEC_DNS = Dependency.builder()
             .groupId("io{}netty")
             .artifactId("netty-codec-dns")
-            .version(VersionHelper.isOrAbove1_21_11 ? DependencyVersions.NETTY : DependencyVersions.NETTY_LEGACY)
+            .version(DependencyVersions.NETTY)
             .addRelocations(LETTUCE.relocations())
             .build();
 
@@ -361,17 +367,4 @@ public final class Dependencies {
             .artifactId("reactor-core")
             .version(DependencyVersions.REACTOR)
             .build();
-
-    private static Dependency createLettuce() {
-        Dependency.Builder builder = Dependency.builder()
-                .groupId("io{}lettuce")
-                .artifactId("lettuce-core")
-                .version(VersionHelper.isOrAbove1_21_11 ? DependencyVersions.LETTUCE : DependencyVersions.LETTUCE_LEGACY)
-                .addRelocation("netty{}handler{}codec{}dns", "io{}netty{}handler{}codec{}dns")
-                .addRelocation("netty{}resolver{}dns", "io{}netty{}resolver{}dns");
-        if (VersionHelper.isOrAbove1_21_11) {
-            builder.transformer(new LettuceTransformer());
-        }
-        return builder.build();
-    }
 }

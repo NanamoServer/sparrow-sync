@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21.10-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle(libs.versions.paper.api)
 
     compileOnly(libs.datafixerupper)
     implementation(libs.sparrow.reflection)

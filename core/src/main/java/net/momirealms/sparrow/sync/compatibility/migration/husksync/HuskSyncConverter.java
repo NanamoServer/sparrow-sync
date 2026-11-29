@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.momirealms.sparrow.nbt.CompoundTag;
 import net.momirealms.sparrow.nbt.Tag;
 import net.momirealms.sparrow.nbt.codec.NBTOps;
-import net.momirealms.sparrow.sync.proxy.minecraft.nbt.TagParserProxy;
+import net.minecraft.nbt.TagParser;
 import net.momirealms.sparrow.sync.snapshot.data.DataKey;
 import net.momirealms.sparrow.sync.snapshot.data.DataRegistry;
 import net.momirealms.sparrow.sync.snapshot.data.PlayerDataType;
@@ -112,8 +112,7 @@ final class HuskSyncConverter {
                 case "husksync:statistics" -> this.put(result, "statistics", statistics((Data.Statistics) value));
                 case "husksync:persistent_data" -> {
                     // 源插件已经解出 NBTCompound; SNBT 只用于两个 NBT 类型体系间的无损转换.
-                    Object parser = TagParserProxy.INSTANCE.create(NBTOps.INSTANCE);
-                    CompoundTag tag = (CompoundTag) TagParserProxy.INSTANCE.parseFully(parser, ((BukkitData.PersistentData) value).getPersistentData().toString());
+                    CompoundTag tag = (CompoundTag) TagParser.create(NBTOps.INSTANCE).parseFully(((BukkitData.PersistentData) value).getPersistentData().toString());
                     result.put(DataKey.sparrow("persistent_data"), tag);
                 }
                 default -> throw new IOException("Unsupported HuskSync data field: " + key);

@@ -5,7 +5,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.FieldGetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.FieldSetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
-@ReflectionProxy(name = "net.minecraft.world.food.FoodData", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.world.food.FoodData")
 public interface FoodDataProxy {
     FoodDataProxy INSTANCE = ASMProxyFactory.create(FoodDataProxy.class);
 

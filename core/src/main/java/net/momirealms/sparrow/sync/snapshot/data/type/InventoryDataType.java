@@ -40,7 +40,6 @@ public final class InventoryDataType implements NativePlayerDataType<InventoryDa
 
     private static final int FALLBACK_SIZE = 41;   // 缺失 size 字段的旧快照按 1.21.x 的 41 槽处理
     private static final int STORAGE_SIZE = 36;
-    private static final int LEGACY_SIZE = 41;
     private static final int EQUIPMENT_SIZE = 43;
     private static final String[] EQUIPMENT_KEYS = {"feet", "legs", "chest", "head", "offhand", "body", "saddle"};
     private static final String ITEMS_KEY = "items";
@@ -144,34 +143,26 @@ public final class InventoryDataType implements NativePlayerDataType<InventoryDa
     @Override
     @NotNull
     public NativeApplyResult applyNative(@NotNull PlayerSession session, @NotNull CompoundTag playerData, @NotNull Inventory value) {
-        boolean equipmentFormat = VersionHelper.isOrAbove1_21_5;
-        int expectedSize = equipmentFormat ? EQUIPMENT_SIZE : LEGACY_SIZE;
         // 含读不懂内容的值留到 Join 应用, 那里带着玩家信息告警
-        if (value.contents().length != expectedSize || value.dropped() != 0 || !value.unreadable().isEmpty()) return NativeApplyResult.NOT_APPLIED;
+        if (value.contents().length != EQUIPMENT_SIZE || value.dropped() != 0 || !value.unreadable().isEmpty()) return NativeApplyResult.NOT_APPLIED;
 
         ListTag inventory = NBT.createList();
         for (int i = 0; i < STORAGE_SIZE; i++) {
             addNativeItem(inventory, value.contents()[i], i);
         }
         // 1.21.5 起盔甲、副手、body 和 saddle 改存于 equipment map
-        if (equipmentFormat) {
-            Tag current = playerData.get("equipment");
-            CompoundTag equipment = current instanceof CompoundTag compound
-                    ? compound.deepClone()
-                    : NBT.createCompound();
-            equipment.remove("mainhand");
-            for (int i = 0; i < EQUIPMENT_KEYS.length; i++) equipment.remove(EQUIPMENT_KEYS[i]);
-            for (int i = 0; i < EQUIPMENT_KEYS.length; i++) {
-                ItemStack item = value.contents()[STORAGE_SIZE + i];
-                if (item != null && !item.isEmpty()) equipment.put(EQUIPMENT_KEYS[i], ItemCodec.saveItem(item));
-            }
-            playerData.put("Inventory", inventory);
-            playerData.put("equipment", equipment);
-        } else {
-            for (int i = 0; i < 4; i++) addNativeItem(inventory, value.contents()[STORAGE_SIZE + i], 100 + i);
-            addNativeItem(inventory, value.contents()[40], 150);
-            playerData.put("Inventory", inventory);
+        Tag current = playerData.get("equipment");
+        CompoundTag equipment = current instanceof CompoundTag compound
+                ? compound.deepClone()
+                : NBT.createCompound();
+        equipment.remove("mainhand");
+        for (int i = 0; i < EQUIPMENT_KEYS.length; i++) equipment.remove(EQUIPMENT_KEYS[i]);
+        for (int i = 0; i < EQUIPMENT_KEYS.length; i++) {
+            ItemStack item = value.contents()[STORAGE_SIZE + i];
+            if (item != null && !item.isEmpty()) equipment.put(EQUIPMENT_KEYS[i], ItemCodec.saveItem(item));
         }
+        playerData.put("Inventory", inventory);
+        playerData.put("equipment", equipment);
         playerData.putInt("SelectedItemSlot", value.heldSlot());
         return NativeApplyResult.APPLIED_PLAYER_DATA;
     }

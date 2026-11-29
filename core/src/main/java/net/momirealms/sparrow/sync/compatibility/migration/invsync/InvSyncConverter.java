@@ -8,7 +8,7 @@ import net.momirealms.sparrow.nbt.ListTag;
 import net.momirealms.sparrow.nbt.NBT;
 import net.momirealms.sparrow.nbt.Tag;
 import net.momirealms.sparrow.nbt.codec.NBTOps;
-import net.momirealms.sparrow.sync.proxy.minecraft.nbt.TagParserProxy;
+import net.minecraft.nbt.TagParser;
 import net.momirealms.sparrow.sync.snapshot.data.DataKey;
 import net.momirealms.sparrow.sync.snapshot.data.DataRegistry;
 import net.momirealms.sparrow.sync.snapshot.data.PlayerDataType;
@@ -105,8 +105,7 @@ final class InvSyncConverter {
         byte[] persistentData = this.bytes(data, "persistentData");
         if (persistentData != null) {
             String snbt = this.access.decodeNbt(new String(persistentData, StandardCharsets.UTF_8));
-            Object parser = TagParserProxy.INSTANCE.create(NBTOps.INSTANCE);
-            result.put(DataKey.sparrow("persistent_data"), (CompoundTag) TagParserProxy.INSTANCE.parseFully(parser, snbt));
+            result.put(DataKey.sparrow("persistent_data"), (CompoundTag) TagParser.create(NBTOps.INSTANCE).parseFully(snbt));
         }
         byte[] pluginData = this.bytes(data, "pluginData");
         if (pluginData != null) {

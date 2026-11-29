@@ -10,7 +10,7 @@ import net.momirealms.sparrow.sync.proxy.minecraft.resources.IdentifierProxy;
 
 import java.util.Map;
 
-@ReflectionProxy(name = "net.minecraft.world.item.ItemCooldowns", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.world.item.ItemCooldowns")
 public interface ItemCooldownsProxy {
     ItemCooldownsProxy INSTANCE = ASMProxyFactory.create(ItemCooldownsProxy.class);
 

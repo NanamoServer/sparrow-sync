@@ -8,7 +8,6 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.momirealms.sparrow.sync.proxy.minecraft.resources.IdentifierProxy;
 import net.momirealms.sparrow.sync.proxy.minecraft.server.MinecraftServerProxy;
 import net.momirealms.sparrow.sync.proxy.minecraft.server.level.ServerLevelProxy;
-import net.momirealms.sparrow.sync.proxy.minecraft.world.level.saveddata.maps.MapItemSavedDataProxy;
 import net.momirealms.sparrow.sync.proxy.minecraft.world.level.storage.MapDataCache;
 import net.momirealms.sparrow.sync.proxy.minecraft.world.level.storage.SavedDataStorageProxy;
 import net.momirealms.sparrow.sync.util.VersionHelper;
@@ -39,9 +38,7 @@ public final class NativeMapStorage {
     @Nullable
     public MapItemSavedData cached(int mapId) {
         MapId id = new MapId(mapId);
-        // 1.21.5 起缓存按 SavedDataType 建索引, 更早的版本用存档文件名
-        Object key = VersionHelper.isOrAbove1_21_5 ? MapItemSavedDataProxy.INSTANCE.type(id) : id.key();
-        Optional<?> value = this.cache.get(key);
+        Optional<?> value = this.cache.get(MapItemSavedData.type(id));
         return value != null && value.orElse(null) instanceof MapItemSavedData data ? data : null;
     }
 

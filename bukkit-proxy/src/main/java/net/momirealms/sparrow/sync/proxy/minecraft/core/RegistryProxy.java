@@ -6,7 +6,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 import net.momirealms.sparrow.reflection.proxy.annotation.Type;
 import net.momirealms.sparrow.sync.proxy.minecraft.resources.IdentifierProxy;
 
-@ReflectionProxy(name = "net.minecraft.core.Registry", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.core.Registry")
 public interface RegistryProxy {
     RegistryProxy INSTANCE = ASMProxyFactory.create(RegistryProxy.class);
 

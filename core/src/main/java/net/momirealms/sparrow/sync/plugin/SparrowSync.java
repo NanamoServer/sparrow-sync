@@ -179,7 +179,7 @@ public class SparrowSync implements Plugin {
         this.playerManager = new PlayerManager();
         this.playerDirectory = new PlayerDirectory(this);
         this.handoffManager = new HandoffManager(this);
-        this.loginGate = VersionHelper.hasPaperPatch && VersionHelper.isOrAbove1_21_7 ? new PaperEventGate(this) : new ConfigurationPacketGate(this);
+        this.loginGate = VersionHelper.hasPaperPatch ? new PaperEventGate(this) : new ConfigurationPacketGate(this);
     }
 
     public static SparrowSync instance() {

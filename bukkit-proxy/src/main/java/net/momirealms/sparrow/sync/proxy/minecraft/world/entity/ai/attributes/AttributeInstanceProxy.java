@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.function.Consumer;
 
-@ReflectionProxy(name = "net.minecraft.world.entity.ai.attributes.AttributeInstance", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.world.entity.ai.attributes.AttributeInstance")
 public interface AttributeInstanceProxy {
     AttributeInstanceProxy INSTANCE = ASMProxyFactory.create(AttributeInstanceProxy.class);
 

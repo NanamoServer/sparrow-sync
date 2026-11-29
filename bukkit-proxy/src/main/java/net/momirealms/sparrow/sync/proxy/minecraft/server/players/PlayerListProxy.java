@@ -6,7 +6,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.FieldSetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 import net.momirealms.sparrow.reflection.proxy.annotation.Type;
 
-@ReflectionProxy(name = "net.minecraft.server.players.PlayerList", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.server.players.PlayerList")
 public interface PlayerListProxy {
     PlayerListProxy INSTANCE = ASMProxyFactory.create(PlayerListProxy.class);
 

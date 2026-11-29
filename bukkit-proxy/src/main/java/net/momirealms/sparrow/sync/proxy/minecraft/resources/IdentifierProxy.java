@@ -8,10 +8,10 @@ import net.momirealms.sparrow.reflection.proxy.annotation.FieldGetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.MethodInvoker;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
-@ReflectionProxy(name = {"net.minecraft.resources.Identifier", "net.minecraft.resources.ResourceLocation"})
+@ReflectionProxy(name = "net.minecraft.resources.Identifier")
 public interface IdentifierProxy {
     IdentifierProxy INSTANCE = ASMProxyFactory.create(IdentifierProxy.class);
-    Class<?> CLASS = SparrowClass.find("net.minecraft.resources.Identifier", "net.minecraft.resources.ResourceLocation");
+    Class<?> CLASS = SparrowClass.find("net.minecraft.resources.Identifier");
 
     @FieldGetter(name = "CODEC", isStatic = true)
     Codec<Object> getCodec();

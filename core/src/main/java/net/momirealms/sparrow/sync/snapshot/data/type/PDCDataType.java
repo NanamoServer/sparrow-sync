@@ -56,7 +56,7 @@ public final class PDCDataType implements NativePlayerDataType<CompoundTag> {
     @NotNull
     private static net.momirealms.sparrow.nbt.CompoundTag encodeCompound(@NotNull CompoundTag value, @NotNull PDCMergeBlacklist blacklist) {
         net.momirealms.sparrow.nbt.CompoundTag snapshot = NBT.createCompound();
-        for (Map.Entry<String, Tag> entry : tags(value).entrySet()) {
+        for (Map.Entry<String, Tag> entry : value.entrySet()) {
             PDCMergeBlacklist child = blacklist.child(entry.getKey());
             if (child != null && child.terminal()) continue;
 
@@ -154,7 +154,6 @@ public final class PDCDataType implements NativePlayerDataType<CompoundTag> {
         return !compound.isEmpty();
     }
 
-    // CompoundTag.entrySet() 在 1.21.4 上还是 protected, 直接读内部 map 才能跨版本用.
     @NotNull
     private static Map<String, Tag> tags(@NotNull CompoundTag tag) {
         return CompoundTagProxy.INSTANCE.getTags(tag);

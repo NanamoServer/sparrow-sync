@@ -3,7 +3,7 @@ package net.momirealms.sparrow.sync.compatibility.migration.invsync;
 import net.momirealms.sparrow.nbt.CompoundTag;
 import net.momirealms.sparrow.nbt.NBT;
 import net.momirealms.sparrow.nbt.codec.NBTOps;
-import net.momirealms.sparrow.sync.proxy.minecraft.nbt.TagParserProxy;
+import net.minecraft.nbt.TagParser;
 import net.momirealms.sparrow.sync.util.ReflectionUtils;
 import net.momirealms.sparrow.sync.util.VersionHelper;
 import org.bukkit.plugin.Plugin;
@@ -87,8 +87,7 @@ final class InvSyncAccess {
             // 二进制 NBT 保留空键、数组类型和自定义组件, 根节点带有空名称.
             return NBT.readCompressed(bytes, true);
         }
-        Object parser = TagParserProxy.INSTANCE.create(NBTOps.INSTANCE);
-        return (CompoundTag) TagParserProxy.INSTANCE.parseFully(parser, this.decodeNbt(value));
+        return (CompoundTag) TagParser.create(NBTOps.INSTANCE).parseFully(this.decodeNbt(value));
     }
 
     @Nullable

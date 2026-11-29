@@ -8,7 +8,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
 import java.util.Set;
 
-@ReflectionProxy(name = "net.minecraft.stats.ServerRecipeBook", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.stats.ServerRecipeBook")
 public interface ServerRecipeBookProxy {
     ServerRecipeBookProxy INSTANCE = ASMProxyFactory.create(ServerRecipeBookProxy.class);
 

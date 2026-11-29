@@ -4,7 +4,7 @@ import net.momirealms.sparrow.reflection.proxy.ASMProxyFactory;
 import net.momirealms.sparrow.reflection.proxy.annotation.FieldGetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
-@ReflectionProxy(name = "net.minecraft.stats.StatsCounter", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.stats.StatsCounter")
 public interface StatsCounterProxy {
     StatsCounterProxy INSTANCE = ASMProxyFactory.create(StatsCounterProxy.class);
 

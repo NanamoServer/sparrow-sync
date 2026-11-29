@@ -8,7 +8,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 
 import java.util.function.Consumer;
 
-@ReflectionProxy(name = "net.minecraft.server.level.ServerPlayer", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.server.level.ServerPlayer")
 public interface ServerPlayerProxy {
     ServerPlayerProxy INSTANCE = ASMProxyFactory.create(ServerPlayerProxy.class);
 

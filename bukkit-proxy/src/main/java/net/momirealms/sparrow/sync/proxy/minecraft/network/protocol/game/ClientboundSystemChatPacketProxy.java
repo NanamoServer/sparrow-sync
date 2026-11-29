@@ -7,7 +7,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.Type;
 import net.momirealms.sparrow.sync.proxy.minecraft.network.chat.ComponentProxy;
 import net.momirealms.sparrow.sync.proxy.minecraft.network.protocol.PacketProxy;
 
-@ReflectionProxy(name = "net.minecraft.network.protocol.game.ClientboundSystemChatPacket", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.network.protocol.game.ClientboundSystemChatPacket")
 public interface ClientboundSystemChatPacketProxy extends PacketProxy {
     ClientboundSystemChatPacketProxy INSTANCE = ASMProxyFactory.create(ClientboundSystemChatPacketProxy.class);
 

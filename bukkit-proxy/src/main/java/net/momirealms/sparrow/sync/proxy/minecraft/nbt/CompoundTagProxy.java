@@ -7,7 +7,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
 import java.util.Map;
 
-@ReflectionProxy(name = "net.minecraft.nbt.CompoundTag", activeIf = "min_version=1.21.4")
+@ReflectionProxy(name = "net.minecraft.nbt.CompoundTag")
 public interface CompoundTagProxy {
     CompoundTagProxy INSTANCE = ASMProxyFactory.create(CompoundTagProxy.class);
 

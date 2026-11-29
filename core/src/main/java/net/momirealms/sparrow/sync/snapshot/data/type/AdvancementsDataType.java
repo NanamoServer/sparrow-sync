@@ -37,7 +37,7 @@ import java.util.function.Consumer;
 public final class AdvancementsDataType implements NativePlayerDataType<AdvancementsDataType.Advancements> {
     public static final DataKey ADVANCEMENTS = DataKey.sparrow("advancements");
 
-    private static final boolean NATIVE_APPLY_SUPPORTED = VersionHelper.hasPaperPatch && VersionHelper.isOrAbove1_21_7; // Paper 在此版本起支持延后构造玩家
+    private static final boolean NATIVE_APPLY_SUPPORTED = VersionHelper.hasPaperPatch;
     private static final String IDS_KEY = "ids";
     private static final String CRITERIA_KEY = "criteria";
     private static final String COUNTS_KEY = "counts";
@@ -284,11 +284,7 @@ public final class AdvancementsDataType implements NativePlayerDataType<Advancem
         if (!changed) return;
 
         // 全部条件更新完后统一 flush
-        if (VersionHelper.isOrAbove1_21_5) {
-            proxy.flushDirty$0(playerAdvancements, handle, false);
-        } else {
-            proxy.flushDirty(playerAdvancements, handle);
-        }
+        proxy.flushDirty(playerAdvancements, handle, false);
     }
 
     /**

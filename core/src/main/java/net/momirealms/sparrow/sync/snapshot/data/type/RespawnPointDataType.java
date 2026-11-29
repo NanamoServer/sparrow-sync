@@ -1,11 +1,9 @@
 package net.momirealms.sparrow.sync.snapshot.data.type;
 
 import com.mojang.serialization.Dynamic;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
-import net.minecraft.world.level.Level;
 import net.momirealms.sparrow.nbt.CompoundTag;
 import net.momirealms.sparrow.nbt.NBT;
 import net.momirealms.sparrow.nbt.Tag;
@@ -41,20 +39,8 @@ public final class RespawnPointDataType implements NativePlayerDataType<Compound
         PlayerRespawnProxy proxy = PlayerRespawnProxy.INSTANCE;
         CompoundTag root = NBT.createCompound();
         root.putInt("DataVersion", VersionHelper.WORLD_VERSION);
-        if (VersionHelper.isOrAbove1_21_5) {
-            Object config = proxy.getConfig(handle);
-            if (config != null) root.put("respawn", RespawnConfigProxy.INSTANCE.getCodec().encodeStart(NBTOps.INSTANCE, config).getOrThrow());
-        } else {
-            BlockPos position = proxy.getPosition(handle);
-            if (position != null) {
-                root.put("SpawnDimension", Level.RESOURCE_KEY_CODEC.encodeStart(NBTOps.INSTANCE, proxy.getDimension(handle)).getOrThrow());
-                root.putInt("SpawnX", position.getX());
-                root.putInt("SpawnY", position.getY());
-                root.putInt("SpawnZ", position.getZ());
-                root.putFloat("SpawnAngle", proxy.getAngle(handle));
-                root.putBoolean("SpawnForced", proxy.getForced(handle));
-            }
-        }
+        Object config = proxy.getConfig(handle);
+        if (config != null) root.put("respawn", RespawnConfigProxy.INSTANCE.getCodec().encodeStart(NBTOps.INSTANCE, config).getOrThrow());
         return root;
     }
 
@@ -76,10 +62,8 @@ public final class RespawnPointDataType implements NativePlayerDataType<Compound
             root = (CompoundTag) DataFixers.getDataFixer().update(References.PLAYER, new Dynamic<>(NBTOps.INSTANCE, root), version, current).getValue();
         }
         root.putInt("DataVersion", current);
-        if (VersionHelper.isOrAbove1_21_5) {
-            Tag respawn = root.get("respawn");
-            if (respawn != null) RespawnConfigProxy.INSTANCE.getCodec().parse(NBTOps.INSTANCE, respawn).getOrThrow(IOException::new);
-        }
+        Tag respawn = root.get("respawn");
+        if (respawn != null) RespawnConfigProxy.INSTANCE.getCodec().parse(NBTOps.INSTANCE, respawn).getOrThrow(IOException::new);
         return root;
     }
 
@@ -88,19 +72,9 @@ public final class RespawnPointDataType implements NativePlayerDataType<Compound
         ServerPlayer handle = ((CraftPlayer) player).getHandle();
         PlayerRespawnProxy proxy = PlayerRespawnProxy.INSTANCE;
         // 直接恢复记录, 目标服尚未加载的维度也保留, 实际复活仍由原版和路由插件处理.
-        if (VersionHelper.isOrAbove1_21_5) {
-            Tag respawn = value.get("respawn");
-            Object config = respawn == null ? null : RespawnConfigProxy.INSTANCE.getCodec().parse(NBTOps.INSTANCE, respawn).getOrThrow();
-            proxy.setConfig(handle, config);
-        } else {
-            Tag x = value.get("SpawnX");
-            BlockPos position = x == null ? null : new BlockPos(value.getInt("SpawnX"), value.getInt("SpawnY"), value.getInt("SpawnZ"));
-            Tag dimension = value.get("SpawnDimension");
-            proxy.setDimension(handle, dimension == null ? Level.OVERWORLD : Level.RESOURCE_KEY_CODEC.parse(NBTOps.INSTANCE, dimension).getOrThrow());
-            proxy.setPosition(handle, position);
-            proxy.setAngle(handle, value.getFloat("SpawnAngle", 0.0F));
-            proxy.setForced(handle, value.getBoolean("SpawnForced", false));
-        }
+        Tag respawn = value.get("respawn");
+        Object config = respawn == null ? null : RespawnConfigProxy.INSTANCE.getCodec().parse(NBTOps.INSTANCE, respawn).getOrThrow();
+        proxy.setConfig(handle, config);
     }
 
     @Override
@@ -114,15 +88,8 @@ public final class RespawnPointDataType implements NativePlayerDataType<Compound
         playerData.remove("SpawnWorld");
         playerData.remove("respawn");
         for (String key : LEGACY_KEYS) playerData.remove(key);
-        if (VersionHelper.isOrAbove1_21_5) {
-            Tag respawn = value.get("respawn");
-            if (respawn != null) playerData.put("respawn", respawn.deepClone());
-        } else {
-            for (String key : LEGACY_KEYS) {
-                Tag tag = value.get(key);
-                if (tag != null) playerData.put(key, tag.deepClone());
-            }
-        }
+        Tag respawn = value.get("respawn");
+        if (respawn != null) playerData.put("respawn", respawn.deepClone());
         return NativeApplyResult.APPLIED_PLAYER_DATA;
     }
 }
