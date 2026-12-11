@@ -2,7 +2,6 @@ package net.momirealms.sparrow.sync.snapshot.codec.ops;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.momirealms.sparrow.nbt.Tag;
@@ -32,7 +31,7 @@ public final class MinecraftRegistryOps {
         synchronized (MinecraftRegistryOps.class) {
             ops = sparrowNbt;
             if (ops == null) {
-                ops = RegistryOps.create(NBTOps.INSTANCE, MinecraftServer.getServer().registryAccess());
+                ops = MinecraftServer.getServer().registryAccess().createSerializationContext(NBTOps.INSTANCE);
                 sparrowNbt = ops;
             }
         }
@@ -50,7 +49,7 @@ public final class MinecraftRegistryOps {
         synchronized (MinecraftRegistryOps.class) {
             ops = json;
             if (ops == null) {
-                ops = RegistryOps.create(JsonOps.INSTANCE, MinecraftServer.getServer().registryAccess());
+                ops = MinecraftServer.getServer().registryAccess().createSerializationContext(JsonOps.INSTANCE);
                 json = ops;
             }
         }

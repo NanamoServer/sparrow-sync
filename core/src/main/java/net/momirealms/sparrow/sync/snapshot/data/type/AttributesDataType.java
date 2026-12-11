@@ -47,13 +47,14 @@ public final class AttributesDataType extends CodecDataType<AttributesDataType.A
 
     private static final ModifierValue[] NO_MODIFIERS = new ModifierValue[0];
     private static final Operation[] OPERATIONS = Operation.values();
+    private static final net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation[] NMS_OPERATIONS = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values();
     private static final Codec<NamespacedKey> KEY_CODEC = IdentifierProxy.INSTANCE.getCodec().xmap(
             identifier -> new NamespacedKey(IdentifierProxy.INSTANCE.getNamespace(identifier), IdentifierProxy.INSTANCE.getPath(identifier)),
             key -> IdentifierProxy.INSTANCE.newInstance(key.getNamespace(), key.getKey())
     );
     private static final Codec<Operation> OPERATION_CODEC = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.CODEC.xmap(
-            operation -> Operation.values()[operation.id()],
-            operation -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.BY_ID.apply(operation.ordinal())
+            operation -> OPERATIONS[operation.id()],
+            operation -> NMS_OPERATIONS[operation.ordinal()]
     );
     private static final Codec<EquipmentSlotGroup> SLOT_GROUP_CODEC = Codec.STRING.comapFlatMap(AttributesDataType::parseSlotGroup, EquipmentSlotGroup::toString);
     private static final Codec<ModifierValue> MODIFIER_CODEC = RecordCodecBuilder.create(instance -> instance.group(

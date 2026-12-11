@@ -3,6 +3,7 @@ package net.momirealms.sparrow.sync.snapshot.data.type;
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
@@ -24,6 +25,7 @@ import net.momirealms.sparrow.sync.proxy.minecraft.stats.ServerStatsCounterProxy
 import net.momirealms.sparrow.sync.proxy.minecraft.stats.StatsCounterProxy;
 import net.momirealms.sparrow.sync.proxy.minecraft.world.level.storage.PlayerJsonFile;
 import net.momirealms.sparrow.sync.proxy.minecraft.world.level.storage.PlayerJsonStorage;
+import net.momirealms.sparrow.sync.proxy.paper.configuration.GlobalConfigurationProxy;
 import net.momirealms.sparrow.sync.player.component.PlayerSession;
 import net.momirealms.sparrow.sync.snapshot.data.DataKey;
 import net.momirealms.sparrow.sync.snapshot.data.CaptureMode;
@@ -229,7 +231,7 @@ public final class StatisticsDataType implements NativePlayerDataType<Statistics
                 packet.put(statistic, amount);
             }
             // 按原版顺序用 forced stats 覆盖文件值, 玩家线程回退也使用此结果
-            for (Map.Entry<Object, Integer> entry : forcedStats().entrySet()) {
+            for (Map.Entry<?, Integer> entry : forcedStats().entrySet()) {
                 Stat<?> statistic = forcedStatistic(entry.getKey());
                 if (statistic == null) continue;
                 int amount = entry.getValue();
@@ -252,13 +254,19 @@ public final class StatisticsDataType implements NativePlayerDataType<Statistics
 
     @Nullable
     private static Stat<?> forcedStatistic(Object key) {
+        // Paper 26.4 的配置直接持有已解析的统计项.
+        if (key instanceof Holder<?> holder) {
+            return statistic(Stats.CUSTOM, holder.value());
+        }
         Object value = RegistryProxy.INSTANCE.getValue(BuiltInRegistries.CUSTOM_STAT, key);
         return value == null ? null : statistic(Stats.CUSTOM, value);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Map<Object, Integer> forcedStats() {
-        return (Map) SpigotConfig.forcedStats;
+    private static Map<?, Integer> forcedStats() {
+        if (VersionHelper.hasPaperPatch && VersionHelper.isOrAbove26_4) {
+            return GlobalConfigurationProxy.forcedCustomStatValues();
+        }
+        return SpigotConfig.forcedStats;
     }
 
     @SuppressWarnings("unchecked")
