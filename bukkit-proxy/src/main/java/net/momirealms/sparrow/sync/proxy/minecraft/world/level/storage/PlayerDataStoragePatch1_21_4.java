@@ -2,6 +2,7 @@ package net.momirealms.sparrow.sync.proxy.minecraft.world.level.storage;
 
 import com.mojang.datafixers.DataFixer;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import org.jetbrains.annotations.NotNull;
@@ -18,6 +19,10 @@ public final class PlayerDataStoragePatch1_21_4 extends PlayerDataStoragePatch {
 
     public Optional<CompoundTag> load(String name, String uuid) {
         return this.loadPlayerData(UUID.fromString(uuid), () -> this.loadOriginal(name, uuid));
+    }
+
+    public Optional<CompoundTag> load(String name, String uuid, UUID player, ProblemReporter reporter) {
+        return this.loadPlayerData(player, () -> this.loadOriginal(name, uuid));
     }
 
     @Override

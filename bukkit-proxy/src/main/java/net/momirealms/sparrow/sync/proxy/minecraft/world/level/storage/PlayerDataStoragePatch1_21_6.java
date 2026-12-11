@@ -18,7 +18,11 @@ public final class PlayerDataStoragePatch1_21_6 extends PlayerDataStoragePatch {
     }
 
     public Optional<CompoundTag> load(String name, String uuid, ProblemReporter reporter) {
-        return this.loadPlayerData(UUID.fromString(uuid), () -> this.loadOriginal(name, uuid, reporter));
+        return this.load(name, uuid, UUID.fromString(uuid), reporter);
+    }
+
+    public Optional<CompoundTag> load(String name, String uuid, UUID player, ProblemReporter reporter) {
+        return this.loadPlayerData(player, () -> this.loadOriginal(name, uuid, reporter));
     }
 
     @Override
