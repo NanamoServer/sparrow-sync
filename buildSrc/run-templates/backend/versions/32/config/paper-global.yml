@@ -1,0 +1,10 @@
+_version: 32
+proxies:
+  bungee-cord:
+    enabled: true
+    online-mode: true
+  proxy-protocol: false
+  velocity:
+    enabled: false
+    online-mode: true
+    secret: 'sparrow-sync-local-proxy-forwarding-secret'

@@ -43,6 +43,7 @@ bin/
 /target/
 
 ### Local Notepad ###
+/.codex/
 /dev-docs/
 
 ### Server run logs ###

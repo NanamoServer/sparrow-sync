@@ -13,8 +13,10 @@ val paperConfigurationVersions = mapOf(
     "1.21.11" to "31",
     "26.1.2" to "31",
     "26.2" to "31",
-    "26.3" to "31"
+    "26.3" to "31",
+    "26.4" to "32"
 )
+val foliaVersions = setOf("1.21.11", "26.1.2", "26.2", "26.3")
 
 tasks.withType<RunServer>().configureEach {
     if (name == "runServer" || name == "runDevBundleServer") {
@@ -53,9 +55,12 @@ for (minecraftVersion in minecraftVersions) {
             "1536M"
         )
         description = "Run the Paper $minecraftVersion proxy backend on port 25566."
+        if (minecraftVersion == "26.4") build(60)
         pluginJars.from(extraPluginJars)
         dependsOn(prepareProxyPaper)
     }
+
+    if (minecraftVersion !in foliaVersions) continue
 
     val foliaProxyDirectory = rootProject.layout.projectDirectory.dir("run/proxy/folia/$minecraftVersion")
     val prepareProxyFolia = tasks.register<InitializeRunDirectory>("prepareProxyFolia_$minecraftVersion") {
