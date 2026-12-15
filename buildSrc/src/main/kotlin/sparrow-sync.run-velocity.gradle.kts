@@ -4,6 +4,7 @@ import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import xyz.jpenilla.runvelocity.task.RunVelocity
 
+val velocityRelease = "4.4.0"
 val velocityDirectory = rootProject.layout.projectDirectory.dir("run/proxy/velocity")
 val runTemplatesDirectory = rootProject.layout.projectDirectory.dir("buildSrc/run-templates")
 val java25 = extensions.getByType<JavaToolchainService>().launcherFor {
@@ -18,9 +19,9 @@ val prepareProxyVelocity = tasks.register<InitializeRunDirectory>("prepareProxyV
 tasks.register<RunVelocity>("runProxyVelocity") {
     group = "run paper"
     description = "Run the shared Velocity proxy on port 25565."
-    displayName.set("Velocity 4.2.0")
+    displayName.set("Velocity $velocityRelease")
 
-    velocityVersion("4.2.0")
+    velocityVersion(velocityRelease)
     runDirectory.set(velocityDirectory)
     pluginJars.from(rootProject.fileTree("buildSrc/velocity-plugin") {
         include("*.jar")

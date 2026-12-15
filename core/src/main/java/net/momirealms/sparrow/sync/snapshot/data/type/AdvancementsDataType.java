@@ -37,7 +37,6 @@ import java.util.function.Consumer;
 public final class AdvancementsDataType implements NativePlayerDataType<AdvancementsDataType.Advancements> {
     public static final DataKey ADVANCEMENTS = DataKey.sparrow("advancements");
 
-    private static final boolean NATIVE_APPLY_SUPPORTED = VersionHelper.hasPaperPatch;
     private static final String IDS_KEY = "ids";
     private static final String CRITERIA_KEY = "criteria";
     private static final String COUNTS_KEY = "counts";
@@ -340,8 +339,7 @@ public final class AdvancementsDataType implements NativePlayerDataType<Advancem
     @Override
     public boolean shouldApply(@NotNull PlayerSession session) {
         // 已提前构造的 PlayerAdvancements 读过本地 JSON, 留到 Join 更新现有对象
-        return NATIVE_APPLY_SUPPORTED
-                && PluginConfig.synchronization$nativeAsyncApply().advancements()
+        return PluginConfig.synchronization$nativeAsyncApply().advancements()
                 && ConnectionProxy.INSTANCE.getSavedPlayerForLegacyEvents(session.connection()) == null;
     }
 

@@ -52,7 +52,6 @@ plan = "5.8.3638"
 shadow = { id = "com.gradleup.shadow", version = "9.3.2" }
 paper-weight = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight" }
 paper-plugin-yml = { id = "de.eldoria.plugin-yml.paper", version = "0.9.0" }
-bukkit-plugin-yml = { id = "de.eldoria.plugin-yml.bukkit", version = "0.9.0" }
 run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-task" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version = "6.0.9" }
 
@@ -88,7 +87,7 @@ cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras", versio
 
 sparrow-nbt = { module = "net.momirealms:sparrow-nbt", version.ref = "sparrow-nbt" }
 sparrow-message = { module = "net.momirealms:sparrow-message", version = "1.0.0" }
-sparrow-ui = { module = "net.momirealms:sparrow-ui", version = "beta.38" }
+sparrow-ui = { module = "net.momirealms:sparrow-ui", version = "beta.39" }
 sparrow-nbt-adventure = { module = "net.momirealms:sparrow-nbt-adventure", version.ref = "sparrow-nbt" }
 sparrow-nbt-codec = { module = "net.momirealms:sparrow-nbt-codec", version.ref = "sparrow-nbt" }
 sparrow-nbt-legacy-codec = { module = "net.momirealms:sparrow-nbt-legacy-codec", version.ref = "sparrow-nbt" }

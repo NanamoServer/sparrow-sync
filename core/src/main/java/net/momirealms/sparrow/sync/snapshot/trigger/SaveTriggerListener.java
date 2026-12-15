@@ -52,7 +52,7 @@ public final class SaveTriggerListener implements Listener {
                 // 切到玩家区域后再接受保存, PlayerManager 会检查会话是否仍有效
                 this.plugin.scheduler().platform().runLater(() -> this.sessions.captureLaterAndSave(session, player, SaveCause.WORLD_SAVE), () -> {}, 0, player);
             } else {
-                // Paper/Spigot 已在主线程, 立即完成同步类型采集并排队保存
+                // Paper 已在主线程, 立即完成同步类型采集并排队保存
                 this.sessions.captureLaterAndSave(session, player, SaveCause.WORLD_SAVE);
             }
         }

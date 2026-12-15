@@ -37,7 +37,6 @@ import net.momirealms.sparrow.sync.redis.MessageBrokerManager;
 import net.momirealms.sparrow.sync.redis.RedisConnector;
 import net.momirealms.sparrow.sync.redis.heartbeats.ServerHeartBeats;
 import net.momirealms.sparrow.sync.player.PlayerManager;
-import net.momirealms.sparrow.sync.player.gate.ConfigurationPacketGate;
 import net.momirealms.sparrow.sync.player.gate.LoginGate;
 import net.momirealms.sparrow.sync.player.gate.PaperEventGate;
 import net.momirealms.sparrow.sync.snapshot.SnapshotService;
@@ -179,7 +178,7 @@ public class SparrowSync implements Plugin {
         this.playerManager = new PlayerManager();
         this.playerDirectory = new PlayerDirectory(this);
         this.handoffManager = new HandoffManager(this);
-        this.loginGate = VersionHelper.hasPaperPatch ? new PaperEventGate(this) : new ConfigurationPacketGate(this);
+        this.loginGate = new PaperEventGate(this);
     }
 
     public static SparrowSync instance() {
@@ -386,7 +385,7 @@ public class SparrowSync implements Plugin {
             this.logger.file(LogCategory.LIFECYCLE, null, null, LogConstants.PLUGIN_STOPPED);
             this.logger.close();
         }
-        if (VersionHelper.hasPaperPatch && ServerUtils.isRunning()) {
+        if (ServerUtils.isRunning()) {
             logger().error(" ");
             logger().error(" ");
             logger().error(" ");
@@ -616,13 +615,10 @@ public class SparrowSync implements Plugin {
      * 收集当前服务端所具备的补丁标识.
      * 该列表会用于初始化代理层, 以便根据具体发行版差异加载不同兼容逻辑.
      *
-     * @return 当前服务端命中的补丁名称列表, 如 `paper`, `folia` 等
+     * @return 当前服务端命中的补丁名称列表, 如 `folia`, `purpur` 等
      */
     private List<String> getPatches() {
         List<String> patches = new ObjectArrayList<>();
-        if (VersionHelper.hasPaperPatch) {
-            patches.add("paper");
-        }
         if (VersionHelper.hasFoliaPatch) {
             patches.add("folia");
         }

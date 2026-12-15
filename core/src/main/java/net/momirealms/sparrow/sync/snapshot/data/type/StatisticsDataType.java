@@ -47,7 +47,6 @@ import java.util.Set;
 public final class StatisticsDataType implements NativePlayerDataType<StatisticsDataType.Statistics> {
     public static final DataKey STATISTICS = DataKey.sparrow("statistics");
 
-    private static final boolean NATIVE_APPLY_SUPPORTED = VersionHelper.hasPaperPatch;
     private static final String TYPES_KEY = "types";
     private static final String VALUES_KEY = "values";
     private static final String AMOUNTS_KEY = "amounts";
@@ -168,8 +167,7 @@ public final class StatisticsDataType implements NativePlayerDataType<Statistics
 
     @Override
     public boolean shouldApply(@NotNull PlayerSession session) {
-        return NATIVE_APPLY_SUPPORTED
-                && PluginConfig.synchronization$nativeAsyncApply().statistics()
+        return PluginConfig.synchronization$nativeAsyncApply().statistics()
                 && ConnectionProxy.INSTANCE.getSavedPlayerForLegacyEvents(session.connection()) == null;
     }
 
@@ -263,7 +261,7 @@ public final class StatisticsDataType implements NativePlayerDataType<Statistics
     }
 
     private static Map<?, Integer> forcedStats() {
-        if (VersionHelper.hasPaperPatch && VersionHelper.isOrAbove26_4) {
+        if (VersionHelper.isOrAbove26_4) {
             return GlobalConfigurationProxy.forcedCustomStatValues();
         }
         return SpigotConfig.forcedStats;

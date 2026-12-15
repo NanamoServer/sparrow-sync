@@ -9,7 +9,7 @@ import net.momirealms.sparrow.reflection.proxy.annotation.FieldGetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 import org.jetbrains.annotations.NotNull;
 
-@ReflectionProxy(clazz = GlobalConfiguration.class, activeIf = "has_patch=paper && min_version=26.4")
+@ReflectionProxy(clazz = GlobalConfiguration.class, activeIf = "min_version=26.4")
 public interface GlobalConfigurationProxy {
     GlobalConfigurationProxy INSTANCE = ASMProxyFactory.create(GlobalConfigurationProxy.class);
 
@@ -22,7 +22,7 @@ public interface GlobalConfigurationProxy {
         return Stats.INSTANCE.getForcedCustomStatValues(INSTANCE.getStats(GlobalConfiguration.get()));
     }
 
-    @ReflectionProxy(name = "io.papermc.paper.configuration.GlobalConfiguration$Stats", activeIf = "has_patch=paper && min_version=26.4")
+    @ReflectionProxy(name = "io.papermc.paper.configuration.GlobalConfiguration$Stats", activeIf = "min_version=26.4")
     interface Stats {
         Stats INSTANCE = ASMProxyFactory.create(Stats.class);
 

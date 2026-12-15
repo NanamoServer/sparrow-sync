@@ -6,7 +6,6 @@ import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.momirealms.sparrow.sync.plugin.configuration.PluginConfig;
 import net.momirealms.sparrow.sync.proxy.craftbukkit.inventory.CraftItemStackProxy;
-import net.momirealms.sparrow.sync.util.VersionHelper;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Banner;
@@ -34,9 +33,6 @@ public final class MapInteractionListener implements Listener {
     // 地图总开关启动时读取, 交互开关每次事件读取.
     public void register(@NotNull Plugin plugin) {
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        if (VersionHelper.hasPaperPatch) {
-            Bukkit.getPluginManager().registerEvents(new PaperPreview(), plugin);
-        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -62,6 +58,13 @@ public final class MapInteractionListener implements Listener {
         // 在取出和后处理前拦截, 同时覆盖 Shift、快捷栏交换和丢出成品.
         if (this.blocked(event.getCurrentItem())) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPrepare(PrepareResultEvent event) {
+        if (event.getInventory().getType() == InventoryType.CARTOGRAPHY && this.blocked(event.getResult())) {
+            event.setResult(null);
         }
     }
 
@@ -97,16 +100,5 @@ public final class MapInteractionListener implements Listener {
     private net.minecraft.world.item.ItemStack nativeMap(@Nullable ItemStack item) {
         if (item == null || item.getType() != Material.FILLED_MAP) return null;
         return CraftItemStackProxy.INSTANCE.getHandle(item);
-    }
-
-    // 仅在 Paper 加载预览监听器; Spigot 通过 Bukkit 点击事件拦截取出.
-    private final class PaperPreview implements Listener {
-
-        @EventHandler(priority = EventPriority.HIGHEST)
-        public void onPrepare(PrepareResultEvent event) {
-            if (event.getInventory().getType() == InventoryType.CARTOGRAPHY && MapInteractionListener.this.blocked(event.getResult())) {
-                event.setResult(null);
-            }
-        }
     }
 }

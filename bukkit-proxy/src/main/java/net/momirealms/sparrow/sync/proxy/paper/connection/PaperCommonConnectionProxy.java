@@ -4,7 +4,7 @@ import net.momirealms.sparrow.reflection.proxy.ASMProxyFactory;
 import net.momirealms.sparrow.reflection.proxy.annotation.FieldGetter;
 import net.momirealms.sparrow.reflection.proxy.annotation.ReflectionProxy;
 
-@ReflectionProxy(name = "io.papermc.paper.connection.PaperCommonConnection", activeIf = "has_patch=paper")
+@ReflectionProxy(name = "io.papermc.paper.connection.PaperCommonConnection")
 public interface PaperCommonConnectionProxy {
     PaperCommonConnectionProxy INSTANCE = ASMProxyFactory.create(PaperCommonConnectionProxy.class);
 

@@ -6,10 +6,8 @@ import java.util.Date
 // Plugin
 plugins {
     alias(libs.plugins.paper.plugin.yml)
-    alias(libs.plugins.bukkit.plugin.yml)
     alias(libs.plugins.buildconfig)
     id("sparrow-sync.run-servers")
-    id("sparrow-sync.run-spigot")
     id("sparrow-sync.run-velocity")
 }
 
@@ -106,14 +104,6 @@ tasks {
         archiveFileName = "SparrowSync-${libs.versions.project.version.get()}.jar"
         destinationDirectory.set(file("$rootDir/target"))
     }
-}
-
-// plugin.yml
-bukkit {
-    name = "SparrowSync"
-    main = "net.momirealms.sparrow.sync.plugin.SpigotJavaPlugin"
-    apiVersion = "26.2"
-    softDepend = listOf("InvSync", "HuskSync", "Vault", "Plan")
 }
 
 // paper-plugin.yml
