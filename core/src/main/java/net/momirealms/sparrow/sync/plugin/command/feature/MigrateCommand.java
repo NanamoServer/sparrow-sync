@@ -1,103 +1,142 @@
 package net.momirealms.sparrow.sync.plugin.command.feature;
 
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.Component;
 import net.momirealms.sparrow.sync.compatibility.migration.MigrationSource;
 import net.momirealms.sparrow.sync.compatibility.migration.SnapshotMigration;
 import net.momirealms.sparrow.sync.plugin.SparrowSync;
-import net.momirealms.sparrow.sync.plugin.command.BukkitCommandFeature;
-import net.momirealms.sparrow.sync.plugin.command.CommandManager;
+import net.momirealms.sparrow.sync.plugin.command.CommandConfig;
+import net.momirealms.sparrow.sync.plugin.command.CommandFeature;
 import net.momirealms.sparrow.sync.plugin.configuration.ServerConfig;
 import net.momirealms.sparrow.sync.snapshot.SnapshotDump;
+import net.momirealms.sparrow.sync.snapshot.local.SnapshotFiles;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.RemoteConsoleCommandSender;
-import org.incendo.cloud.Command;
-import org.incendo.cloud.context.CommandContext;
-import org.incendo.cloud.parser.standard.StringParser;
-import org.incendo.cloud.suggestion.Suggestion;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
-public final class MigrateCommand extends BukkitCommandFeature {
+public final class MigrateCommand extends CommandFeature {
     private static final DateTimeFormatter FILE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS").withZone(ZoneId.systemDefault());
 
-    public MigrateCommand(CommandManager manager, SparrowSync plugin) {
-        super(manager, plugin);
+    public MigrateCommand(@NotNull SparrowSync plugin) {
+        super(plugin);
     }
+
+    @NotNull
+    @Override
+    public String id() {
+        return "migrate";
+    }
+
+    // ===== 发起迁移 =====
+    // 控制台选择数据来源, 生成的 ZIP 同时用于本次导入和失败后的手动重试.
 
     @Override
-    public Command.Builder<? extends CommandSender> assembleCommand(org.incendo.cloud.CommandManager<CommandSender> manager, Command.Builder<CommandSender> builder) {
-        return builder
-                .required("source", StringParser.stringComponent(StringParser.StringMode.SINGLE)
-                        .suggestionProvider((context, input) -> CompletableFuture.completedFuture(List.of(Suggestion.suggestion("husksync"), Suggestion.suggestion("invsync")))))
-                .handler(this::run);
+    public void build(@NotNull LiteralArgumentBuilder<CommandSourceStack> builder) {
+        builder.then(Commands.argument("source", StringArgumentType.word())
+                .suggests((context, suggestions) -> {
+                    String prefix = suggestions.getRemainingLowerCase();
+                    if ("husksync".startsWith(prefix)) suggestions.suggest("husksync");
+                    if ("invsync".startsWith(prefix)) suggestions.suggest("invsync");
+                    return suggestions.buildFuture();
+                })
+                .executes(context -> this.run(context.getSource().getSender(), StringArgumentType.getString(context, "source").toLowerCase(Locale.ROOT))));
     }
 
-    private void run(CommandContext<?> context) {
-        if (!(context.sender() instanceof ConsoleCommandSender || context.sender() instanceof RemoteConsoleCommandSender)) {
-            this.handleFeedback(context, Component.translatable().key("command.migrate.console_only"));
-            return;
+    private int run(@NotNull CommandSender sender, @NotNull String name) {
+        if (!(sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender)) {
+            this.feedback(sender, Component.translatable().key("command.migrate.console_only"));
+            return 0;
         }
-        String name = context.<String>get("source").toLowerCase(Locale.ROOT);
         MigrationSource source = switch (name) {
-            case "husksync" -> this.plugin().compatibilityManager().huskSyncMigration();
-            case "invsync" -> this.plugin().compatibilityManager().invSyncMigration();
+            case "husksync" -> this.plugin.compatibilityManager().huskSyncMigration();
+            case "invsync" -> this.plugin.compatibilityManager().invSyncMigration();
             default -> null;
         };
         if (source == null) {
-            this.handleFeedback(context, Component.translatable().key("command.migrate.unavailable"), Component.text(name));
-            return;
+            this.feedback(sender, Component.translatable().key("command.migrate.unavailable"), Component.text(name));
+            return 0;
         }
         long started = System.currentTimeMillis();
         String file = "sparrow-sync-migrate-" + name + "-" + FILE_TIME.format(Instant.ofEpochMilli(started)) + ".zip";
-        var files = this.plugin().snapshotService().files();
-        SnapshotDump importer = new SnapshotDump(this.plugin().storageProvider(), files, this.plugin().binaryCodec(), this.plugin().mapSyncService()::importedMap, this.plugin().snapshotCache());
-        SnapshotMigration migration = new SnapshotMigration(files, this.plugin().binaryCodec(), importer, ServerConfig.serverId());
-        CompletableFuture.supplyAsync(() -> migration.migrate(file, source, started, progress -> this.progress(context, name, progress)), this.plugin().scheduler().async())
+        SnapshotFiles files = this.plugin.snapshotService().files();
+        SnapshotDump importer = new SnapshotDump(this.plugin.storageProvider(), files, this.plugin.binaryCodec(), this.plugin.mapSyncService()::importedMap, this.plugin.snapshotCache());
+        SnapshotMigration migration = new SnapshotMigration(files, this.plugin.binaryCodec(), importer, ServerConfig.serverId());
+        CompletableFuture.supplyAsync(() -> migration.migrate(file, source, started, progress -> this.progress(sender, name, progress)), this.plugin.scheduler().async())
                 .whenComplete((result, failure) -> {
                     if (failure != null) {
-                        this.plugin().logger().warn("Migration failed: " + name, failure);
-                        this.handleFeedback(context, Component.translatable().key("command.query_failed"));
+                        this.plugin.logger().warn("Migration failed: " + name, failure);
+                        this.feedback(sender, Component.translatable().key("command.query_failed"));
                         return;
                     }
-                    this.completed(context, result);
+                    this.completed(sender, result);
                 });
+        return Command.SINGLE_SUCCESS;
     }
 
-    private void progress(CommandContext<?> context, String source, SnapshotMigration.Result result) {
+
+    // ===== 进度与结果 =====
+    // 输出区分生成和导入阶段, 只有 ZIP 已经生成时才提供导入重试命令.
+
+    private void progress(@NotNull CommandSender sender, @NotNull String source, @NotNull SnapshotMigration.Result result) {
         SnapshotDump.Result imported = result.imported();
         String stage = imported == null ? "generating" : "importing";
-        this.handleFeedback(context, Component.translatable().key("command.migrate." + stage), Component.text(source), Component.text(result.file().toString()),
-                Component.text(result.converted() + result.failed()), Component.text(result.converted()), Component.text(result.failed()),
-                Component.text(imported == null ? 0 : imported.snapshots()), Component.text(imported == null ? 0 : imported.failed()));
+        this.feedback(
+                sender,
+                Component.translatable().key("command.migrate." + stage),
+                Component.text(source),
+                Component.text(result.file().toString()),
+                Component.text(result.converted() + result.failed()),
+                Component.text(result.converted()),
+                Component.text(result.failed()),
+                Component.text(imported == null ? 0 : imported.snapshots()),
+                Component.text(imported == null ? 0 : imported.failed())
+        );
     }
 
-    private void completed(CommandContext<?> context, SnapshotMigration.Result result) {
+    private void completed(@NotNull CommandSender sender, @NotNull SnapshotMigration.Result result) {
         SnapshotDump.Result imported = result.imported();
         Throwable failure = result.failure() != null ? result.failure() : imported.failure();
-        String status = result.failure() != null ? "generation_failed" : imported.failure() != null ? "import_failed"
-                : result.failed() + imported.failed() == 0 ? "completed" : "partial";
-        this.handleFeedback(context, Component.translatable().key("command.migrate." + status), Component.text(result.file().toString()),
-                Component.text(result.converted()), Component.text(result.failed()), Component.text(imported == null ? 0 : imported.snapshots()),
-                Component.text(imported == null ? 0 : imported.failed()), Component.text(result.elapsedMillis()),
-                Component.text(this.plugin().snapshotService().files().exceptions().toString()),
-                Component.text(imported == null ? result.current() : imported.current()), Component.text(failure == null ? "" : failure.toString()));
+        String status;
+        if (result.failure() != null) {
+            status = "generation_failed";
+        } else if (imported.failure() != null) {
+            status = "import_failed";
+        } else {
+            status = result.failed() + imported.failed() == 0 ? "completed" : "partial";
+        }
+        this.feedback(
+                sender,
+                Component.translatable().key("command.migrate." + status),
+                Component.text(result.file().toString()),
+                Component.text(result.converted()),
+                Component.text(result.failed()),
+                Component.text(imported == null ? 0 : imported.snapshots()),
+                Component.text(imported == null ? 0 : imported.failed()),
+                Component.text(result.elapsedMillis()),
+                Component.text(this.plugin.snapshotService().files().exceptions().toString()),
+                Component.text(imported == null ? result.current() : imported.current()),
+                Component.text(failure == null ? "" : failure.toString())
+        );
         if (failure != null) {
-            this.plugin().logger().warn("Migration failed at " + (imported == null ? result.current() : imported.current()), failure);
+            this.plugin.logger().warn("Migration failed at " + (imported == null ? result.current() : imported.current()), failure);
         }
         if (result.failure() == null && imported.failure() != null) {
-            String usage = this.plugin().configurationManager().commandsConfig().configDefinition().command("import_all").getUsages().getFirst();
-            this.handleFeedback(context, Component.translatable().key("command.migrate.retry"), Component.text(usage + " " + result.file().getFileName()));
+            CommandConfig config = this.plugin.commandManager().getConfig("import_all");
+            String usage = config.firstUsage();
+            if (usage != null && config.canUse(sender)) {
+                this.feedback(sender, Component.translatable().key("command.migrate.retry"), Component.text(usage + " " + result.file().getFileName()));
+            }
         }
-    }
-
-    @Override
-    public String getFeatureID() {
-        return "migrate";
     }
 }

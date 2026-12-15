@@ -75,62 +75,6 @@ public final class Dependencies {
 
 
     /**
-     * Cloud
-     */
-    public static final Dependency GEANTY_REF = Dependency.builder()
-            .groupId("io{}leangen{}geantyref")
-            .artifactId("geantyref")
-            .version(DependencyVersions.GEANTYREF)
-            .withArtifactGroupRelocation()
-            .build();
-
-    public static final Dependency CLOUD_CORE = Dependency.builder()
-            .groupId("org{}incendo")
-            .artifactId("cloud-core")
-            .version(DependencyVersions.CLOUD_CORE)
-            .addRelocation("cloud", "org{}incendo{}cloud")
-            .addRelocation("geantyref", "io{}leangen{}geantyref")
-            .build();
-
-    public static final Dependency CLOUD_BRIGADIER = Dependency.builder()
-            .groupId("org{}incendo")
-            .artifactId("cloud-brigadier")
-            .version(DependencyVersions.CLOUD_BRIGADIER)
-            .addRelocations(CLOUD_CORE.relocations())
-            .build();
-
-    public static final Dependency CLOUD_SERVICES = Dependency.builder()
-            .groupId("org{}incendo")
-            .artifactId("cloud-services")
-            .version(DependencyVersions.CLOUD_SERVICES)
-            .addRelocations(CLOUD_CORE.relocations())
-            .build();
-
-    public static final Dependency CLOUD_BUKKIT = Dependency.builder()
-            .groupId("org{}incendo")
-            .artifactId("cloud-bukkit")
-            .version(DependencyVersions.CLOUD_BUKKIT)
-            .addRelocations(CLOUD_CORE.relocations())
-            .addRelocation("adventure", "net{}kyori{}adventure")
-            .addRelocation("examination", "net{}kyori{}examination")
-            .addRelocation("option", "net{}kyori{}option")
-            .build();
-
-    public static final Dependency CLOUD_PAPER = Dependency.builder()
-            .groupId("org{}incendo")
-            .artifactId("cloud-paper")
-            .version(DependencyVersions.CLOUD_PAPER)
-            .addRelocations(CLOUD_BUKKIT.relocations())
-            .build();
-
-    public static final Dependency CLOUD_MINECRAFT_EXTRAS = Dependency.builder()
-            .groupId("org{}incendo")
-            .artifactId("cloud-minecraft-extras")
-            .version(DependencyVersions.CLOUD_MINECRAFT_EXTRAS)
-            .addRelocations(CLOUD_BUKKIT.relocations())
-            .build();
-
-    /**
      * Adventure
      */
     public static final Dependency OPTION = Dependency.builder()
@@ -259,8 +203,15 @@ public final class Dependencies {
             .build();
 
     /**
-     * MySQL
+     * SQL
      */
+    public static final Dependency GEANTY_REF = Dependency.builder()
+            .groupId("io{}leangen{}geantyref")
+            .artifactId("geantyref")
+            .version(DependencyVersions.GEANTYREF)
+            .withArtifactGroupRelocation()
+            .build();
+
     public static final Dependency JDBI_CORE = Dependency.builder()
             .groupId("org{}jdbi")
             .artifactId("jdbi3-core")

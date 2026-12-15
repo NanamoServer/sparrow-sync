@@ -11,7 +11,6 @@ import net.momirealms.sparrow.sync.plugin.SparrowSync;
 import net.momirealms.sparrow.sync.plugin.configuration.ServerConfig;
 import net.momirealms.sparrow.sync.plugin.scheduler.task.SchedulerTask;
 import net.momirealms.sparrow.sync.util.UUIDUtils;
-import org.incendo.cloud.suggestion.Suggestion;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -32,6 +31,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 @ApiStatus.Internal
 public final class PlayerDirectory {
@@ -53,6 +53,9 @@ public final class PlayerDirectory {
     public PlayerDirectory(@NotNull SparrowSync plugin) {
         this.plugin = plugin;
     }
+
+    // ===== 在线名单维护 =====
+    // 进退服通知和周期刷新都在锁内合并名单, 查询只读取已经发布的视图.
 
     public void onDelayedEnable() {
         this.serverId = ServerConfig.serverId();
@@ -204,6 +207,10 @@ public final class PlayerDirectory {
         this.online = OnlineView.of(players);
     }
 
+
+    // ===== 在线查询与命令补全 =====
+    // 名字匹配忽略大小写, 展示和补全沿用玩家登录时的拼写.
+
     @NotNull
     public List<PlayerIdentity> onlinePlayers() {
         return this.online.players();
@@ -230,22 +237,16 @@ public final class PlayerDirectory {
         return Optional.empty();
     }
 
-    // 按前缀返回已缓存的补全项, 空前缀提供全部在线名字.
-    @NotNull
-    public List<Suggestion> suggestions(@NotNull String prefix) {
+    // 空前缀沿用完整名单的顺序, 其余输入只扫描对应的首字符桶.
+    public void suggestNames(@NotNull String prefix, @NotNull Consumer<String> accept) {
         OnlineView current = this.online;
-        if (prefix.isEmpty()) return current.suggestions();
-        // 非空输入只过滤首字符对应的候选桶, 结果继续引用更新时创建的 Suggestion.
-        List<Suggestion> result = new ArrayList<>();
-        List<Suggestion> candidates = current.prefixes().getOrDefault(Character.toLowerCase(prefix.charAt(0)), List.of());
-        int size = candidates.size();
-        for (int i = 0; i < size; i++) {
-            Suggestion candidate = candidates.get(i);
-            if (candidate.suggestion().regionMatches(true, 0, prefix, 0, prefix.length())) {
-                result.add(candidate);
+        List<PlayerIdentity> candidates = prefix.isEmpty() ? current.players() : current.prefixes().getOrDefault(Character.toLowerCase(prefix.charAt(0)), List.of());
+        for (int i = 0, size = candidates.size(); i < size; i++) {
+            String name = candidates.get(i).name();
+            if (name.regionMatches(true, 0, prefix, 0, prefix.length())) {
+                accept.accept(name);
             }
         }
-        return result;
     }
 
     // 按玩家名查询本地在线名单.
@@ -255,6 +256,10 @@ public final class PlayerDirectory {
         PlayerIdentity player = current.byName().get(input.toLowerCase(Locale.ROOT));
         return Optional.ofNullable(player);
     }
+
+
+    // ===== 历史身份查询 =====
+    // 同名请求共享在途查询, 缓存键沿用数据库对名字大小写的处理方式.
 
     // 按全服在线名单、Redis、数据库的顺序解析玩家信息.
     @NotNull
@@ -309,7 +314,14 @@ public final class PlayerDirectory {
         this.plugin.redisConnector().connection().async().set(nameKey(player.name()), UUIDUtils.toBytes(player.uuid()), args);
     }
 
-    // 停止名单维护并清理本服在线记录.
+    private static byte[] nameKey(String name) {
+        // 保留数据库名字比较语义, 历史名字缓存不按大小写折叠.
+        return ("sparrow-sync:user-name:" + HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8))).getBytes(StandardCharsets.UTF_8);
+    }
+
+
+    // ===== 关闭名单服务 =====
+    // 先停止接收变更, 再将清理操作排到本服写入队尾.
     public void shutdown() {
         synchronized (this) {
             // 先撤销消息入口, closed 同时阻止在途校准重新发布本地名单.
@@ -329,31 +341,20 @@ public final class PlayerDirectory {
         });
     }
 
-    private static byte[] nameKey(String name) {
-        // 保留数据库名字比较语义, 历史名字缓存不按大小写折叠.
-        return ("sparrow-sync:user-name:" + HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8))).getBytes(StandardCharsets.UTF_8);
-    }
-
-    private record OnlineView(Map<String, PlayerIdentity> byName, List<PlayerIdentity> players, List<Suggestion> suggestions, Map<Character, List<Suggestion>> prefixes) {
-        private static final OnlineView EMPTY = new OnlineView(Map.of(), List.of(), List.of(), Map.of());
+    private record OnlineView(Map<String, PlayerIdentity> byName, List<PlayerIdentity> players, Map<Character, List<PlayerIdentity>> prefixes) {
+        private static final OnlineView EMPTY = new OnlineView(Map.of(), List.of(), Map.of());
 
         private static OnlineView of(Map<String, PlayerIdentity> values) {
             // 排序在名单更新时完成, 空输入和前缀补全沿用同一份名字顺序.
             List<PlayerIdentity> players = values.values().stream().sorted(Comparator.comparing(PlayerIdentity::name, String.CASE_INSENSITIVE_ORDER)).toList();
-            List<Suggestion> suggestions = new ArrayList<>(players.size());
-            Map<Character, List<Suggestion>> prefixes = new HashMap<>();
-            int size = players.size();
-            for (int i = 0; i < size; i++) {
+            Map<Character, List<PlayerIdentity>> prefixes = new HashMap<>();
+            for (int i = 0, size = players.size(); i < size; i++) {
                 PlayerIdentity player = players.get(i);
-                // 名字候选同时用于空输入列表和前缀桶, 两处共享同一个对象.
-                Suggestion name = Suggestion.suggestion(player.name());
-                suggestions.add(name);
-                if (!player.name().isEmpty()) {
-                    prefixes.computeIfAbsent(Character.toLowerCase(player.name().charAt(0)), ignored -> new ArrayList<>()).add(name);
-                }
-
+                if (player.name().isEmpty()) continue;
+                char first = Character.toLowerCase(player.name().charAt(0));
+                prefixes.computeIfAbsent(first, ignored -> new ArrayList<>()).add(player);
             }
-            return new OnlineView(values, players, suggestions, prefixes);
+            return new OnlineView(values, players, prefixes);
         }
     }
 }

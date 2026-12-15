@@ -39,7 +39,7 @@ Sparrow Sync 是一款用于**跨服务器同步玩家数据**的 **Paper / Foli
 | `/inv-see <player>` | `/sparrow-sync inv-see <player>` | `sparrow_sync.command.invsee` |
 | `/ender-see <player>` | `/sparrow-sync ender-see <player>` | `sparrow_sync.command.endersee` |
 
-命令只允许玩家执行, 目标必须本服在线且数据就绪, 不能查看自己. 离线、位于其他服务器或数据尚未就绪的目标统一提示不在线. 使用 Cloud 的在线玩家解析和补全, 支持名字前缀匹配.
+命令只允许玩家执行, 目标必须本服在线且数据就绪, 不能查看自己. 离线、位于其他服务器或数据尚未就绪的目标统一提示不在线.
 
 `inv-see` 可编辑目标的 36 格背包、4 格装备和副手, 不包含目标光标及合成格, 装备栏不额外限制物品类型. `ender-see` 可编辑目标末影箱, 按实际容量显示: 不超过 54 格时直接展示; 超过 54 格时每页显示 45 格, 底部前 7 格为隐藏提示的灰玻璃板, 最后两格为上一页和下一页按钮. 两个菜单下方都是操作者自己的背包, 允许多人同时编辑同一目标.
 

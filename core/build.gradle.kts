@@ -19,7 +19,6 @@ dependencies {
     implementation(project(":common-files"))
 
     compileOnly(libs.bundles.bstats)
-    compileOnly(libs.bundles.cloud)
     compileOnly(libs.bundles.adventure)
     implementation(libs.bundles.sparrow)
 
@@ -69,6 +68,7 @@ buildConfig {
     // BSTATS
     buildConfigField("BSTATS", libs.versions.bstats.get())
     // MYSQL
+    buildConfigField("GEANTYREF", libs.versions.geantyref.get())
     buildConfigField("JDBI", libs.versions.jdbi.get())
     buildConfigField("HIKARI_CP", libs.versions.hikari.cp.get())
     buildConfigField("MYSQL_DRIVER", libs.versions.mysql.driver.get())
@@ -83,14 +83,6 @@ buildConfig {
     buildConfigField("JACKSON_DATATYPE", libs.versions.jackson.datatype.get())
     buildConfigField("NETTY", libs.versions.netty.get())
     buildConfigField("REACTOR", libs.versions.reactor.get())
-    // CLOUD
-    buildConfigField("GEANTYREF", libs.versions.geantyref.get())
-    buildConfigField("CLOUD_CORE", libs.versions.cloud.core.get())
-    buildConfigField("CLOUD_BRIGADIER", libs.versions.cloud.brigadier.get())
-    buildConfigField("CLOUD_SERVICES", libs.versions.cloud.services.get())
-    buildConfigField("CLOUD_BUKKIT", libs.versions.cloud.bukkit.get())
-    buildConfigField("CLOUD_PAPER", libs.versions.cloud.paper.get())
-    buildConfigField("CLOUD_MINECRAFT_EXTRAS", libs.versions.cloud.minecraft.extras.get())
     // ADVENTURE
     buildConfigField("ADVENTURE", libs.versions.adventure.get())
     buildConfigField("OPTION", libs.versions.option.get())

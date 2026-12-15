@@ -24,12 +24,6 @@ mysql-driver = "9.7.0"
 mariadb-driver = "3.5.10"
 postgresql-driver = "42.7.13"
 checker-qual = "3.55.1"
-cloud-core = "2.1.0"
-cloud-services = "2.1.0"
-cloud-brigadier = "2.0.1"
-cloud-bukkit = "2.0.1"
-cloud-paper = "2.0.1"
-cloud-minecraft-extras = "2.0.1"
 sparrow-nbt = "0.22"
 adventure = "5.2.0"
 option = "1.1.0"
@@ -78,12 +72,6 @@ bstats-base = { module = "org.bstats:bstats-base", version.ref = "bstats" }
 bstats-bukkit = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 
 mojang-brigadier = { module = "com.mojang:brigadier", version.ref = "mojang-brigadier" }
-cloud-core = { module = "org.incendo:cloud-core", version.ref = "cloud-core" }
-cloud-services = { module = "org.incendo:cloud-services", version.ref = "cloud-services" }
-cloud-brigadier = { module = "org.incendo:cloud-brigadier", version.ref = "cloud-brigadier" }
-cloud-bukkit = { module = "org.incendo:cloud-bukkit", version.ref = "cloud-bukkit" }
-cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud-paper" }
-cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras", version.ref = "cloud-minecraft-extras" }
 
 sparrow-nbt = { module = "net.momirealms:sparrow-nbt", version.ref = "sparrow-nbt" }
 sparrow-message = { module = "net.momirealms:sparrow-message", version = "1.0.0" }
@@ -113,15 +101,6 @@ examination-string = { module = "net.kyori:examination-string", version.ref = "e
 bstats = [
     "bstats-base",
     "bstats-bukkit"
-]
-
-cloud = [
-    "cloud-core",
-    "cloud-services",
-    "cloud-brigadier",
-    "cloud-bukkit",
-    "cloud-paper",
-    "cloud-minecraft-extras",
 ]
 
 adventure = [

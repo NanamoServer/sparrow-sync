@@ -90,7 +90,6 @@ subprojects {
             relocate("net.momirealms.antigrieflib", "$libs.antigrieflib")
             relocate("net.momirealms.sparrow.nbt", "$libs.nbt")
             relocate("cn.gtemc.levelerbridge", "$libs.levelerbridge")
-            relocate("org.incendo", libs)
             relocate("dev.dejvokep", libs)
             relocate("org.bstats", "$libs.bstats")
             relocate("com.github.benmanes.caffeine", "$libs.caffeine")

@@ -17,7 +17,6 @@ import net.momirealms.sparrow.sync.map.MapSyncService;
 import net.momirealms.sparrow.sync.player.PlayerDirectory;
 import net.momirealms.sparrow.sync.player.PlayerSerialExecutor;
 import net.momirealms.sparrow.sync.plugin.classpath.ClassPathAppender;
-import net.momirealms.sparrow.sync.plugin.command.BukkitCommandManager;
 import net.momirealms.sparrow.sync.plugin.command.CommandManager;
 import net.momirealms.sparrow.sync.plugin.configuration.ConfigurationManager;
 import net.momirealms.sparrow.sync.plugin.configuration.PluginConfig;
@@ -303,7 +302,7 @@ public class SparrowSync implements Plugin {
         }
         // 命令管理器
         this.remoteSnapshotManager = new RemoteSnapshotManager(this);
-        this.commandManager = new BukkitCommandManager(this);
+        this.commandManager = new CommandManager(this);
         this.commandManager.registerDefaultFeatures();
         // 安装 SparrowUI
         SparrowUI.getInstance().setUp(this.javaPlugin);
@@ -537,10 +536,6 @@ public class SparrowSync implements Plugin {
                 Dependencies.REACTOR_CORE, Dependencies.REACTIVE_STREAMS,
                 Dependencies.NETTY_RESOLVER, Dependencies.NETTY_RESOLVER_DNS, Dependencies.NETTY_CODEC_DNS,
                 Dependencies.JACKSON_CORE, Dependencies.JACKSON_ANNOTATIONS, Dependencies.JACKSON_DATABIND, Dependencies.JACKSON_DATATYPE,
-                // CLOUD
-                Dependencies.GEANTY_REF,
-                Dependencies.CLOUD_CORE, Dependencies.CLOUD_SERVICES,
-                Dependencies.CLOUD_BUKKIT, Dependencies.CLOUD_PAPER, Dependencies.CLOUD_BRIGADIER, Dependencies.CLOUD_MINECRAFT_EXTRAS,
                 // Adventure
                  Dependencies.OPTION,
                  Dependencies.EXAMINATION_API, Dependencies.EXAMINATION_STRING,
@@ -554,13 +549,13 @@ public class SparrowSync implements Plugin {
                     Dependencies.MONGODB_DRIVER_CORE, Dependencies.MONGODB_DRIVER_SYNC
             ));
             case MYSQL -> dependencies.addAll(List.of(
-                    Dependencies.JDBI_CORE, Dependencies.HIKARI_CP, Dependencies.MYSQL_DRIVER
+                    Dependencies.GEANTY_REF, Dependencies.JDBI_CORE, Dependencies.HIKARI_CP, Dependencies.MYSQL_DRIVER
             ));
             case MARIADB -> dependencies.addAll(List.of(
-                    Dependencies.JDBI_CORE, Dependencies.HIKARI_CP, Dependencies.MARIADB_DRIVER
+                    Dependencies.GEANTY_REF, Dependencies.JDBI_CORE, Dependencies.HIKARI_CP, Dependencies.MARIADB_DRIVER
             ));
             case POSTGRESQL -> dependencies.addAll(List.of(
-                    Dependencies.JDBI_CORE, Dependencies.HIKARI_CP, Dependencies.POSTGRESQL_DRIVER, Dependencies.CHECKER_QUAL
+                    Dependencies.GEANTY_REF, Dependencies.JDBI_CORE, Dependencies.HIKARI_CP, Dependencies.POSTGRESQL_DRIVER, Dependencies.CHECKER_QUAL
             ));
         }
         // Bstats
@@ -762,6 +757,11 @@ public class SparrowSync implements Plugin {
     @Override
     public ConfigurationManager configurationManager() {
         return this.configurationManager;
+    }
+
+    @NotNull
+    public CommandManager commandManager() {
+        return this.commandManager;
     }
 
     public InventorySeeManager inventorySeeManager() {

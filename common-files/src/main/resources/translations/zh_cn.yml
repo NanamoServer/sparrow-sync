@@ -236,33 +236,6 @@ command.status.system: |-
   <color:#C8E4E9>• 任务失败：</color><color:#F2F4FF><arg:8></color>
 command.status.unknown: '<color:#FFB6CB>查询失败</color>'
 
-# exception
-exception.invalid_argument: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>参数有误，<color:#F2F4FF><arg:0></color></color>'
-exception.invalid_sender: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 不能执行此命令，请使用 <arg:1> 执行</color>'
-exception.invalid_syntax: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>命令格式有误，请使用：<color:#F2F4FF><arg:0></color></color>'
-exception.no_permission: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>你没有权限执行此命令</color>'
-exception.no_such_command: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>没有这个命令</color>'
-exception.unexpected: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>命令执行失败，请联系管理员查看日志</color>'
-
-# argument
-argument.parse.failure.aggregate.failure: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 参数有误，<arg:1></color>'
-argument.parse.failure.aggregate.missing: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>缺少 <arg:0> 参数</color>'
-argument.parse.failure.boolean: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>无法识别 <arg:0>，请填写 true 或 false</color>'
-argument.parse.failure.char: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 不是有效的单个字符</color>'
-argument.parse.failure.color: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>无法识别颜色 <arg:0></color>'
-argument.parse.failure.duration: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>无法识别时长 <arg:0></color>'
-argument.parse.failure.either: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>无法识别 <arg:0>，请使用 <arg:1> 或 <arg:2> 格式</color>'
-argument.parse.failure.enum: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 不在可选范围内，请从这些选项中选择：<arg:1></color>'
-argument.parse.failure.flag.duplicate_flag: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 选项重复填写</color>'
-argument.parse.failure.flag.missing_argument: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 选项缺少参数</color>'
-argument.parse.failure.flag.no_flag_started: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>无法识别选项组合 <arg:0></color>'
-argument.parse.failure.flag.no_permission: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>你没有权限使用 <arg:0> 选项</color>'
-argument.parse.failure.flag.unknown: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>没有 <arg:0> 这个选项</color>'
-argument.parse.failure.number: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 超出范围，请输入 <arg:1> 到 <arg:2> 之间的数值</color>'
-argument.parse.failure.regex: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 不符合格式 <arg:1></color>'
-argument.parse.failure.string: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 不符合 <arg:1> 的文本格式</color>'
-argument.parse.failure.uuid: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> 不是有效的 UUID</color>'
-
 # 踢出消息，发送给玩家。
 # sync
 sync.kick.not_ready: <color:#E75FA8>你的数据还没准备好，请稍后重新连接。多次尝试仍无法进入时，请联系管理员。</color>

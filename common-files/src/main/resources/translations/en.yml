@@ -236,33 +236,6 @@ command.status.system: |-
   <color:#C8E4E9>• Task failures: </color><color:#F2F4FF><arg:8></color>
 command.status.unknown: '<color:#FFB6CB>Query failed</color>'
 
-# exception
-exception.invalid_argument: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Invalid argument: <color:#F2F4FF><arg:0></color></color>'
-exception.invalid_sender: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB><arg:0> cannot run this command. Run it as <arg:1></color>'
-exception.invalid_syntax: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Invalid command format. Use: <color:#F2F4FF><arg:0></color></color>'
-exception.no_permission: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>You do not have permission to run this command</color>'
-exception.no_such_command: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Unknown command.</color>'
-exception.unexpected: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Command failed. Ask an admin to check the server log</color>'
-
-# argument
-argument.parse.failure.aggregate.failure: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Invalid argument ''<arg:0>'': <arg:1></color>'
-argument.parse.failure.aggregate.missing: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Missing argument ''<arg:0>''</color>'
-argument.parse.failure.boolean: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Invalid value ''<arg:0>''. Enter true or false</color>'
-argument.parse.failure.char: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is not a valid single character</color>'
-argument.parse.failure.color: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is not a valid color</color>'
-argument.parse.failure.duration: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is not a valid duration</color>'
-argument.parse.failure.either: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Could not resolve <arg:1> or <arg:2> from ''<arg:0>''</color>'
-argument.parse.failure.enum: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is not a valid choice. Choose from: <arg:1></color>'
-argument.parse.failure.flag.duplicate_flag: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Duplicate flag ''<arg:0>''</color>'
-argument.parse.failure.flag.missing_argument: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Missing argument for ''<arg:0>''</color>'
-argument.parse.failure.flag.no_flag_started: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Unrecognized flag combination ''<arg:0>''</color>'
-argument.parse.failure.flag.no_permission: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>You don''t have permission to use ''<arg:0>''</color>'
-argument.parse.failure.flag.unknown: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>Unknown flag ''<arg:0>''</color>'
-argument.parse.failure.number: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is out of range. Enter a number from <arg:1> to <arg:2></color>'
-argument.parse.failure.regex: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' does not match ''<arg:1>''</color>'
-argument.parse.failure.string: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is not a valid string of type <arg:1></color>'
-argument.parse.failure.uuid: '<color:#C8E4E9>>></color> <color:#FFE08A><b>SparrowSync</b></color> <color:#C8E4E9>·</color> <color:#FFB6CB>''<arg:0>'' is not a valid UUID</color>'
-
 # Kick messages sent to players.
 # sync
 sync.kick.not_ready: <color:#E75FA8>Your data is not ready yet. Please reconnect in a moment. If you still cannot join after several attempts, contact an admin.</color>

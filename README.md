@@ -39,7 +39,7 @@ Sparrow Sync is a **Paper and Folia plugin** for synchronizing **player data acr
 | `/inv-see <player>` | `/sparrow-sync inv-see <player>` | `sparrow_sync.command.invsee` |
 | `/ender-see <player>` | `/sparrow-sync ender-see <player>` | `sparrow_sync.command.endersee` |
 
-Only players can run these commands. The target must be online on the same server with player data ready, and cannot be the viewer. Offline, remote-server, and not-yet-ready targets all receive the same offline feedback. Cloud supplies online player parsing and completion, including name prefix matching.
+Only players can run these commands. The target must be online on the same server with player data ready, and cannot be the viewer. Offline, remote-server, and not-yet-ready targets all receive the same offline feedback.
 
 `inv-see` edits the target's 36 inventory slots, four armor slots, and offhand. The target's cursor and crafting slots are excluded; no additional item-type restrictions are imposed on armor slots. `ender-see` edits the target's ender chest using its actual size: up to 54 slots are shown directly; larger containers use 45 slots per page, with seven gray glass panes with hidden tooltips followed by Previous and Next buttons on the bottom row. Both menus show the viewer's own inventory below and allow multiple viewers to edit the same target.
 

@@ -1,28 +1,30 @@
 package net.momirealms.sparrow.sync.plugin.command.feature;
 
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.momirealms.sparrow.sync.player.PlayerIdentity;
-import net.momirealms.sparrow.sync.plugin.SparrowSync;
-import net.momirealms.sparrow.sync.plugin.command.CommandConfig;
-import net.momirealms.sparrow.sync.plugin.command.CommandFeature;
-import net.momirealms.sparrow.sync.plugin.command.CommandManager;
-import net.momirealms.sparrow.sync.plugin.command.parser.NetworkPlayerParser;
-import net.momirealms.sparrow.sync.snapshot.model.SnapshotMeta;
 import net.momirealms.sparrow.sync.gui.page.SnapshotPage;
 import net.momirealms.sparrow.sync.gui.page.SnapshotPagination;
+import net.momirealms.sparrow.sync.player.PlayerIdentity;
+import net.momirealms.sparrow.sync.plugin.SparrowSync;
+import net.momirealms.sparrow.sync.plugin.command.argument.NetworkPlayerArgument;
+import net.momirealms.sparrow.sync.snapshot.model.SnapshotMeta;
 import net.momirealms.sparrow.sync.storage.SnapshotQuery;
 import net.momirealms.sparrow.sync.util.ChatTextUtils;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.incendo.cloud.Command;
-import org.incendo.cloud.parser.standard.IntegerParser;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
+import java.util.UUID;
 
 // 查询指定玩家的数据库快照并输出分页文字列表.
 public final class SnapshotListCommand extends AbstractSnapshotCommand {
@@ -30,27 +32,39 @@ public final class SnapshotListCommand extends AbstractSnapshotCommand {
     private static final DateTimeFormatter SHORT_TIME = DateTimeFormatter.ofPattern("MM.dd HH:mm").withZone(ZoneId.systemDefault());
     private static final int SERVER_NAME_LENGTH = 8; // 来源服显示上限, 包含末尾省略点, 单位为 Unicode 码点
 
-    public SnapshotListCommand(@NotNull CommandManager manager, @NotNull SparrowSync plugin) {
-        super(manager, plugin);
+    public SnapshotListCommand(@NotNull SparrowSync plugin) {
+        super(plugin);
     }
 
-    @Override
     @NotNull
-    public Command.Builder<? extends CommandSender> assembleCommand(@NotNull org.incendo.cloud.CommandManager<CommandSender> manager, @NotNull Command.Builder<CommandSender> builder) {
-        return builder.required("player", NetworkPlayerParser.playerParser(this.plugin().playerDirectory()))
-                .optional("page", IntegerParser.integerParser(1))
-                .handler(context -> this.withPlayer(context, player -> this.finish(context,
-                        new SnapshotPagination(this.plugin().storageProvider()).load(SnapshotQuery.of(player.uuid()), context.<Integer>optional("page").orElse(1) - 1, SnapshotPagination.TEXT_PAGE_SIZE),
-                        page -> this.renderPage(context.sender(), player, page))));
-    }
-
     @Override
-    @NotNull
-    public String getFeatureID() {
+    public String id() {
         return "snapshot_list";
     }
 
-    // 发送当前查询页的文字列表, 同时提供与发送者权限匹配的操作入口.
+    @Override
+    public void build(@NotNull LiteralArgumentBuilder<CommandSourceStack> builder) {
+        builder.then(Commands.argument("player", NetworkPlayerArgument.INSTANCE)
+                .executes(context -> this.list(context, 1))
+                .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                        .executes(context -> this.list(context, IntegerArgumentType.getInteger(context, "page")))));
+    }
+
+    private int list(@NotNull CommandContext<CommandSourceStack> context, int page) {
+        CommandSender sender = context.getSource().getSender();
+        String name = StringArgumentType.getString(context, "player");
+        this.withPlayer(sender, name, player -> this.finish(
+                sender,
+                new SnapshotPagination(this.plugin.storageProvider()).load(SnapshotQuery.of(player.uuid()), page - 1, SnapshotPagination.TEXT_PAGE_SIZE),
+                result -> this.renderPage(sender, player, result)
+        ));
+        return Command.SINGLE_SUCCESS;
+    }
+
+
+    // ===== 聊天列表 =====
+    // 显示宽度按当前页计算, 翻页和操作链接使用完整参数.
+
     private void renderPage(@NotNull CommandSender sender, @NotNull PlayerIdentity player, @NotNull SnapshotPage page) {
         Component identity = sender instanceof Player
                 ? Component.text(player.name()).hoverEvent(Component.text(player.uuid().toString())).clickEvent(ClickEvent.copyToClipboard(player.uuid().toString()))
@@ -95,14 +109,8 @@ public final class SnapshotListCommand extends AbstractSnapshotCommand {
         if (size == 0) {
             panel = panel.append(Component.newline()).append(this.tr("empty"));
         }
-        // 页码使用查询结果中的实际值, 越界输入被夹回末页后链接仍指向相邻页.
-        String prefix = player.name() + " ";
-        panel = panel.append(Component.newline()).append(this.tr("navigation",
-                this.action(sender, "previous", "snapshot_list", prefix + page.index(), false, page.index() > 0),
-                Component.text(page.index() + 1), Component.text(page.count()),
-                this.action(sender, "next", "snapshot_list", prefix + (page.index() + 2), false, page.index() < page.count() - 1),
-                this.action(sender, "refresh", "snapshot_list", prefix + (page.index() + 1), false, true)));
-        this.handleFeedback(sender, Component.translatable().key("command.panel.message"), panel);
+        panel = panel.append(Component.newline()).append(this.navigation(sender, player.name(), page.index(), page.count()));
+        this.feedback(sender, Component.translatable().key("command.panel.message"), panel);
     }
 
     // 计算影响操作按钮对齐的可变文本宽度, 单位为聊天字体像素.
@@ -117,67 +125,5 @@ public final class SnapshotListCommand extends AbstractSnapshotCommand {
             return server;
         }
         return server.substring(0, server.offsetByCodePoints(0, SERVER_NAME_LENGTH - 3)) + "...";
-    }
-
-    /**
-     * 根据命令当前配置和发送者权限构建操作文本.
-     *
-     * @param sender 操作文本的接收者
-     * @param label 操作名称, 用于选择翻译模板
-     * @param featureId 操作对应的已注册命令功能标识
-     * @param arguments 附加在命令入口后的完整参数
-     * @param suggest 是否仅填入聊天输入框, 等待玩家确认发送
-     * @param available 当前记录或页码是否允许执行此操作
-     * @return 可点击的玩家操作或包含完整命令的控制台文本; 不可用时显示禁用状态
-     */
-    @NotNull
-    private Component action(@NotNull CommandSender sender, @NotNull String label, @NotNull String featureId, @NotNull String arguments, boolean suggest, boolean available) {
-        // 入口与权限来自当前注册的命令配置, 自定义别名和权限会同步体现在链接中.
-        CommandFeature feature = this.commandManager.features().value(featureId);
-        CommandConfig config = feature == null ? null : feature.commandConfig();
-        Component caption = this.tr("label." + label);
-        String usage = null;
-        if (config != null && config.isEnable()) {
-            List<String> usages = config.getUsages();
-            int size = usages.size();
-            for (int i = 0; i < size; i++) {
-                String candidate = usages.get(i);
-                if (candidate.startsWith("/")) {
-                    usage = candidate.trim();
-                    break;
-                }
-            }
-        }
-        // 每次渲染按发送者的当前权限生成链接, 命令执行时仍由命令框架检查权限.
-        String permission = config == null ? null : config.getPermission();
-        boolean permitted = permission == null || permission.isEmpty() || sender.hasPermission(permission);
-        if (!available || usage == null || !permitted) {
-            Component reason = this.tr(!permitted ? "no_permission" : switch (label) {
-                case "previous" -> !available ? "first_page" : "unavailable";
-                case "next" -> !available ? "last_page" : "unavailable";
-                case "view" -> "gui_pending";
-                default -> "unavailable";
-            });
-            return sender instanceof Player ? this.tr("disabled", caption).hoverEvent(reason) : this.tr("console.disabled", caption, reason);
-        }
-        String command = usage + " " + arguments;
-        if (!(sender instanceof Player)) {
-            return this.tr("console.action", caption, Component.text(command));
-        }
-        // 删除链接只填入聊天输入框, 玩家确认发送后才执行删除.
-        Component hover = switch (label) {
-            case "pin", "unpin" -> this.tr("hint." + label, Component.text(command));
-            default -> suggest ? this.tr("confirm", Component.text(command)) : Component.text(command);
-        };
-        return this.tr("action." + label, caption)
-                .hoverEvent(hover)
-                .clickEvent(suggest ? ClickEvent.suggestCommand(command) : ClickEvent.runCommand(command));
-    }
-
-    // 创建面板翻译片段, 供后续拼接记录和操作文本.
-    @NotNull
-    private Component tr(@NotNull String key, @NotNull Component... arguments) {
-        // 翻译节点只承载模板参数, 后续行与按钮挂在外层, 随模板替换后仍保留.
-        return Component.empty().append(Component.translatable("command.panel." + key).arguments(arguments));
     }
 }
